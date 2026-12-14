@@ -1,0 +1,297 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_TO_BE" targetNamespace="http://bpmn.io/schema/bpmn" exporter="bpmn-js (https://demo.bpmn.io)" exporterVersion="18.33.1">
+  <bpmn:collaboration id="Collaboration_TO_BE">
+    <bpmn:participant id="Participant_AutomataRendszer" name="Tanszéki Teremfoglalás (Automatizált folyamat - TO-BE)" processRef="Process_TO_BE" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_TO_BE" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_TO_BE">
+      <bpmn:lane id="Lane_Felhasznalo" name="Igénylő (Felhasználó)">
+        <bpmn:flowNodeRef>Start_Igeny</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_UrlapKitoltes</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_Sikeres</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_KonfliktusIrodaKezeli</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_AlternativaElfogadva</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_n8n" name="n8n Munkafolyamat-kezelő">
+        <bpmn:flowNodeRef>Gateway_Kapacitas</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_IdosavSzabad</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_AlternativakAjanlasa</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_ResztvevokErtesitese</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_EmailResztvevoknek</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_EmailFoglalonak</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_CalDAVRogzites</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_ErtesitesIrodanak</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Validacio</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_AdatbazisSzures</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_IdopontValidalas</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_ErtesitesIgenylonekKonfliktus</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="Start_Igeny" name="Teremfoglalási igény felmerül">
+      <bpmn:outgoing>Flow_TB_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="Task_UrlapKitoltes" name="Egységes n8n űrlap kitöltése">
+      <bpmn:incoming>Flow_TB_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_TB_2</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Gateway_Kapacitas" name="Van terem az igényelt kapacitással?">
+      <bpmn:incoming>Flow_TB_5</bpmn:incoming>
+      <bpmn:outgoing>Flow_Kap_Van</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Kap_Nincs</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:exclusiveGateway id="Gateway_IdosavSzabad" name="A megadott idősávban elérhető a terem?">
+      <bpmn:incoming>Flow_Kap_Van</bpmn:incoming>
+      <bpmn:outgoing>Flow_Idosav_Szabad</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Idosav_Foglalt</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Task_AlternativakAjanlasa" name="Alternatívák kiajánlása és dinamikus HTML küldése">
+      <bpmn:incoming>Flow_Idosav_Foglalt</bpmn:incoming>
+      <bpmn:outgoing>Flow_Alt_To_User</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="Gateway_ResztvevokErtesitese" name="Résztvevők értesítése szükséges?">
+      <bpmn:incoming>Flow_Idosav_Szabad</bpmn:incoming>
+      <bpmn:incoming>Flow_Alt_Igen</bpmn:incoming>
+      <bpmn:outgoing>Flow_Resztv_Igen</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Resztv_Nem</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:sendTask id="Task_EmailResztvevoknek" name="Email küldése a résztvevőknek">
+      <bpmn:incoming>Flow_Resztv_Igen</bpmn:incoming>
+      <bpmn:outgoing>Flow_Resztv_Utan</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:sendTask id="Task_EmailFoglalonak" name="Email küldése a foglalónak a sikeres foglalásról">
+      <bpmn:incoming>Flow_Resztv_Nem</bpmn:incoming>
+      <bpmn:incoming>Flow_Resztv_Utan</bpmn:incoming>
+      <bpmn:outgoing>Flow_Email_Utan</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:serviceTask id="Task_CalDAVRogzites" name="CalDAV rögzítés (DaviCal)">
+      <bpmn:incoming>Flow_Email_Utan</bpmn:incoming>
+      <bpmn:outgoing>Flow_End_Sikeres</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="End_Sikeres" name="Sikeres foglalás lezárva">
+      <bpmn:incoming>Flow_End_Sikeres</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sendTask id="Task_ErtesitesIrodanak" name="Iroda értesítése a konfliktusról">
+      <bpmn:incoming>Flow_Kap_Nincs</bpmn:incoming>
+      <bpmn:incoming>Flow_Alt_Nem</bpmn:incoming>
+      <bpmn:outgoing>Flow_Iroda_Utan</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:endEvent id="End_KonfliktusIrodaKezeli" name="Manuális irodai egyeztetés folyamatban">
+      <bpmn:incoming>Flow_End_Konfliktus</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_TB_1" sourceRef="Start_Igeny" targetRef="Task_UrlapKitoltes" />
+    <bpmn:sequenceFlow id="Flow_TB_2" sourceRef="Task_UrlapKitoltes" targetRef="Task_Validacio" />
+    <bpmn:sequenceFlow id="Flow_TB_3" sourceRef="Task_Validacio" targetRef="Task_AdatbazisSzures" />
+    <bpmn:sequenceFlow id="Flow_TB_4" sourceRef="Task_AdatbazisSzures" targetRef="Task_IdopontValidalas" />
+    <bpmn:sequenceFlow id="Flow_TB_5" sourceRef="Task_IdopontValidalas" targetRef="Gateway_Kapacitas" />
+    <bpmn:sequenceFlow id="Flow_Kap_Van" name="Van" sourceRef="Gateway_Kapacitas" targetRef="Gateway_IdosavSzabad" />
+    <bpmn:sequenceFlow id="Flow_Kap_Nincs" name="Nincs" sourceRef="Gateway_Kapacitas" targetRef="Task_ErtesitesIrodanak" />
+    <bpmn:sequenceFlow id="Flow_Idosav_Szabad" name="Szabad" sourceRef="Gateway_IdosavSzabad" targetRef="Gateway_ResztvevokErtesitese" />
+    <bpmn:sequenceFlow id="Flow_Idosav_Foglalt" name="Foglalt" sourceRef="Gateway_IdosavSzabad" targetRef="Task_AlternativakAjanlasa" />
+    <bpmn:sequenceFlow id="Flow_Alt_To_User" sourceRef="Task_AlternativakAjanlasa" targetRef="Gateway_AlternativaElfogadva" />
+    <bpmn:sequenceFlow id="Flow_Alt_Igen" name="Igen" sourceRef="Gateway_AlternativaElfogadva" targetRef="Gateway_ResztvevokErtesitese" />
+    <bpmn:sequenceFlow id="Flow_Alt_Nem" name="Nem" sourceRef="Gateway_AlternativaElfogadva" targetRef="Task_ErtesitesIrodanak" />
+    <bpmn:sequenceFlow id="Flow_Resztv_Igen" name="Igen" sourceRef="Gateway_ResztvevokErtesitese" targetRef="Task_EmailResztvevoknek" />
+    <bpmn:sequenceFlow id="Flow_Resztv_Nem" name="Nem" sourceRef="Gateway_ResztvevokErtesitese" targetRef="Task_EmailFoglalonak" />
+    <bpmn:sequenceFlow id="Flow_Resztv_Utan" sourceRef="Task_EmailResztvevoknek" targetRef="Task_EmailFoglalonak" />
+    <bpmn:sequenceFlow id="Flow_Email_Utan" sourceRef="Task_EmailFoglalonak" targetRef="Task_CalDAVRogzites" />
+    <bpmn:sequenceFlow id="Flow_End_Sikeres" sourceRef="Task_CalDAVRogzites" targetRef="End_Sikeres" />
+    <bpmn:sequenceFlow id="Flow_Iroda_Utan" sourceRef="Task_ErtesitesIrodanak" targetRef="Task_ErtesitesIgenylonekKonfliktus" />
+    <bpmn:sequenceFlow id="Flow_End_Konfliktus" sourceRef="Task_ErtesitesIgenylonekKonfliktus" targetRef="End_KonfliktusIrodaKezeli" />
+    <bpmn:serviceTask id="Task_Validacio" name="Validáció és adat előkészítés">
+      <bpmn:incoming>Flow_TB_2</bpmn:incoming>
+      <bpmn:outgoing>Flow_TB_3</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Task_AdatbazisSzures" name="Elérhető termek szűrése Postgres adatbázisból">
+      <bpmn:incoming>Flow_TB_3</bpmn:incoming>
+      <bpmn:outgoing>Flow_TB_4</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Task_IdopontValidalas" name="Foglalási időpont és létszám validálása (CalDAV)">
+      <bpmn:incoming>Flow_TB_4</bpmn:incoming>
+      <bpmn:outgoing>Flow_TB_5</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:sendTask id="Task_ErtesitesIgenylonekKonfliktus" name="Igénylő értesítése, hogy konfliktuskezelés alatt van">
+      <bpmn:incoming>Flow_Iroda_Utan</bpmn:incoming>
+      <bpmn:outgoing>Flow_End_Konfliktus</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:exclusiveGateway id="Gateway_AlternativaElfogadva" name="A felhasználó elfogad egy alternatívát?">
+      <bpmn:incoming>Flow_Alt_To_User</bpmn:incoming>
+      <bpmn:outgoing>Flow_Alt_Igen</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Alt_Nem</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_TO_BE">
+    <bpmndi:BPMNPlane id="BPMNPlane_TO_BE" bpmnElement="Collaboration_TO_BE">
+      <bpmndi:BPMNShape id="Participant_AutomataRendszer_di" bpmnElement="Participant_AutomataRendszer" isHorizontal="true">
+        <dc:Bounds x="160" y="80" width="1450" height="650" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_n8n_di" bpmnElement="Lane_n8n" isHorizontal="true">
+        <dc:Bounds x="190" y="300" width="1420" height="430" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Felhasznalo_di" bpmnElement="Lane_Felhasznalo" isHorizontal="true">
+        <dc:Bounds x="190" y="80" width="1420" height="220" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_Igeny_di" bpmnElement="Start_Igeny">
+        <dc:Bounds x="232" y="152" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="215" y="195" width="71" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_UrlapKitoltes_di" bpmnElement="Task_UrlapKitoltes">
+        <dc:Bounds x="320" y="140" width="120" height="60" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Kapacitas_di" bpmnElement="Gateway_Kapacitas" isMarkerVisible="true">
+        <dc:Bounds x="795" y="345" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="780" y="300" width="80" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_IdosavSzabad_di" bpmnElement="Gateway_IdosavSzabad" isMarkerVisible="true">
+        <dc:Bounds x="795" y="465" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="710" y="473" width="78" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_AlternativakAjanlasa_di" bpmnElement="Task_AlternativakAjanlasa">
+        <dc:Bounds x="900" y="460" width="120" height="60" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_ResztvevokErtesitese_di" bpmnElement="Gateway_ResztvevokErtesitese" isMarkerVisible="true">
+        <dc:Bounds x="1045" y="565" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="940" y="600" width="70" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_EmailResztvevoknek_di" bpmnElement="Task_EmailResztvevoknek">
+        <dc:Bounds x="1140" y="560" width="110" height="60" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_EmailFoglalonak_di" bpmnElement="Task_EmailFoglalonak">
+        <dc:Bounds x="1140" y="650" width="110" height="60" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_CalDAVRogzites_di" bpmnElement="Task_CalDAVRogzites">
+        <dc:Bounds x="1290" y="650" width="110" height="60" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Sikeres_di" bpmnElement="End_Sikeres">
+        <dc:Bounds x="1412" y="152" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1392" y="110" width="76" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ErtesitesIrodanak_di" bpmnElement="Task_ErtesitesIrodanak">
+        <dc:Bounds x="920" y="340" width="110" height="60" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_KonfliktusIrodaKezeli_di" bpmnElement="End_KonfliktusIrodaKezeli">
+        <dc:Bounds x="1272" y="152" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1247" y="110" width="85" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Validacio_di" bpmnElement="Task_Validacio">
+        <dc:Bounds x="320" y="360" width="120" height="60" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_AdatbazisSzures_di" bpmnElement="Task_AdatbazisSzures">
+        <dc:Bounds x="480" y="360" width="120" height="60" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_IdopontValidalas_di" bpmnElement="Task_IdopontValidalas">
+        <dc:Bounds x="640" y="360" width="120" height="60" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ErtesitesIgenylonekKonfliktus_di" bpmnElement="Task_ErtesitesIgenylonekKonfliktus">
+        <dc:Bounds x="1135" y="340" width="120" height="60" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_AlternativaElfogadva_di" bpmnElement="Gateway_AlternativaElfogadva" isMarkerVisible="true">
+        <dc:Bounds x="1045" y="195" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1030" y="150" width="80" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_TB_1_di" bpmnElement="Flow_TB_1">
+        <di:waypoint x="268" y="170" />
+        <di:waypoint x="320" y="170" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_TB_2_di" bpmnElement="Flow_TB_2">
+        <di:waypoint x="380" y="200" />
+        <di:waypoint x="380" y="360" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_TB_3_di" bpmnElement="Flow_TB_3">
+        <di:waypoint x="440" y="390" />
+        <di:waypoint x="480" y="390" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_TB_4_di" bpmnElement="Flow_TB_4">
+        <di:waypoint x="600" y="390" />
+        <di:waypoint x="640" y="390" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_TB_5_di" bpmnElement="Flow_TB_5">
+        <di:waypoint x="760" y="390" />
+        <di:waypoint x="778" y="390" />
+        <di:waypoint x="778" y="370" />
+        <di:waypoint x="795" y="370" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Kap_Van_di" bpmnElement="Flow_Kap_Van">
+        <di:waypoint x="820" y="395" />
+        <di:waypoint x="820" y="465" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Kap_Nincs_di" bpmnElement="Flow_Kap_Nincs">
+        <di:waypoint x="845" y="370" />
+        <di:waypoint x="920" y="370" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Idosav_Szabad_di" bpmnElement="Flow_Idosav_Szabad">
+        <di:waypoint x="820" y="515" />
+        <di:waypoint x="820" y="590" />
+        <di:waypoint x="1045" y="590" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Idosav_Foglalt_di" bpmnElement="Flow_Idosav_Foglalt">
+        <di:waypoint x="845" y="490" />
+        <di:waypoint x="900" y="490" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Alt_To_User_di" bpmnElement="Flow_Alt_To_User">
+        <di:waypoint x="1020" y="490" />
+        <di:waypoint x="1070" y="490" />
+        <di:waypoint x="1070" y="245" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Alt_Igen_di" bpmnElement="Flow_Alt_Igen">
+        <di:waypoint x="1070" y="245" />
+        <di:waypoint x="1070" y="565" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1074" y="395" width="22" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Alt_Nem_di" bpmnElement="Flow_Alt_Nem">
+        <di:waypoint x="1045" y="220" />
+        <di:waypoint x="975" y="220" />
+        <di:waypoint x="975" y="340" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="998" y="195" width="24" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Resztv_Igen_di" bpmnElement="Flow_Resztv_Igen">
+        <di:waypoint x="1095" y="590" />
+        <di:waypoint x="1140" y="590" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Resztv_Nem_di" bpmnElement="Flow_Resztv_Nem">
+        <di:waypoint x="1070" y="615" />
+        <di:waypoint x="1070" y="680" />
+        <di:waypoint x="1140" y="680" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Resztv_Utan_di" bpmnElement="Flow_Resztv_Utan">
+        <di:waypoint x="1195" y="620" />
+        <di:waypoint x="1195" y="650" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Email_Utan_di" bpmnElement="Flow_Email_Utan">
+        <di:waypoint x="1250" y="680" />
+        <di:waypoint x="1290" y="680" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_End_Sikeres_di" bpmnElement="Flow_End_Sikeres">
+        <di:waypoint x="1400" y="680" />
+        <di:waypoint x="1430" y="680" />
+        <di:waypoint x="1430" y="188" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Iroda_Utan_di" bpmnElement="Flow_Iroda_Utan">
+        <di:waypoint x="1030" y="370" />
+        <di:waypoint x="1135" y="370" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_End_Konfliktus_di" bpmnElement="Flow_End_Konfliktus">
+        <di:waypoint x="1255" y="370" />
+        <di:waypoint x="1290" y="370" />
+        <di:waypoint x="1290" y="188" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

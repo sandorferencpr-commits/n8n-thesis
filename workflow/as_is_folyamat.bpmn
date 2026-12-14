@@ -1,0 +1,326 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_AS_IS" targetNamespace="http://bpmn.io/schema/bpmn" exporter="bpmn-js (https://demo.bpmn.io)" exporterVersion="18.33.1">
+  <bpmn:collaboration id="Collaboration_AS_IS">
+    <bpmn:participant id="Participant_Szervezet" name="Tanszéki Teremfoglalás (Jelenlegi folyamat - AS-IS)" processRef="Process_AS_IS" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_AS_IS" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_1">
+      <bpmn:lane id="Lane_Igenylo" name="Igénylő / Foglaló">
+        <bpmn:flowNodeRef>Gateway_Csatorna</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_HarmadikFel</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Szemelyesen</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_IgenyKuldese_Sikeres</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_IgenyKuldese_Utkozo</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_Konfliktus_Fantom</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_FoglalasSzemelyesen</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_Konfliktus_Szemelyes</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_Sikeres_AdHoc</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_ResztvevokErtesitese</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_Sikeres_Szemelyes</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_Konfliktus_Szemelyes</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_Konfliktus_Utkozes</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_Sikeres_Manualis</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Email</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_ICal</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>StartEvent_1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_UtkozesEllenorzes</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:exclusiveGateway id="Gateway_Csatorna" name="Foglalási mód kiválasztása">
+      <bpmn:incoming>Flow_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_Csat_1</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Csat_2</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Csat_3</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Csat_4</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Task_HarmadikFel" name="Harmadik fél bevonásával foglal">
+      <bpmn:incoming>Flow_Csat_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_Hoz_Utk</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_Szemelyesen" name="Személyes megjelenés">
+      <bpmn:incoming>Flow_Csat_4</bpmn:incoming>
+      <bpmn:outgoing>Flow_Szemelyes_Start</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_IgenyKuldese_Sikeres" name="Foglalási igény elküldése">
+      <bpmn:incoming>Flow_Utk_Igen</bpmn:incoming>
+      <bpmn:outgoing>Flow_Foglalt_1</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Ertesit</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_IgenyKuldese_Utkozo" name="Foglalási igény rögzítése">
+      <bpmn:incoming>Flow_Utk_Nem</bpmn:incoming>
+      <bpmn:outgoing>Flow_UtkVizsg_2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Gateway_Konfliktus_Fantom" name="Ütköző teremfoglalás?">
+      <bpmn:incoming>Flow_UtkVizsg_2</bpmn:incoming>
+      <bpmn:outgoing>Flow_Fantom_Igen</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Fantom_Nem</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Task_FoglalasSzemelyesen" name="Terem azonnali elfoglalása">
+      <bpmn:incoming>Flow_Szemelyes_Start</bpmn:incoming>
+      <bpmn:outgoing>Flow_Szem_Vizsg</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Gateway_Konfliktus_Szemelyes" name="Helyszíni ütközés fellép?">
+      <bpmn:incoming>Flow_Szem_Vizsg</bpmn:incoming>
+      <bpmn:outgoing>Flow_Szem_Igen</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Szem_Nem</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="StartEvent_1" targetRef="Gateway_Csatorna" />
+    <bpmn:sequenceFlow id="Flow_Csat_1" sourceRef="Gateway_Csatorna" targetRef="Task_HarmadikFel" />
+    <bpmn:sequenceFlow id="Flow_Csat_2" sourceRef="Gateway_Csatorna" targetRef="Task_ICal" />
+    <bpmn:sequenceFlow id="Flow_Csat_3" sourceRef="Gateway_Csatorna" targetRef="Task_Email" />
+    <bpmn:sequenceFlow id="Flow_Csat_4" sourceRef="Gateway_Csatorna" targetRef="Task_Szemelyesen" />
+    <bpmn:sequenceFlow id="Flow_Hoz_Utk" sourceRef="Task_HarmadikFel" targetRef="Gateway_UtkozesEllenorzes" />
+    <bpmn:sequenceFlow id="Flow_ICal_Utk" sourceRef="Task_ICal" targetRef="Gateway_UtkozesEllenorzes" />
+    <bpmn:sequenceFlow id="Flow_Mail_Utk" sourceRef="Task_Email" targetRef="Gateway_UtkozesEllenorzes" />
+    <bpmn:sequenceFlow id="Flow_Szemelyes_Start" sourceRef="Task_Szemelyesen" targetRef="Task_FoglalasSzemelyesen" />
+    <bpmn:sequenceFlow id="Flow_Utk_Igen" name="Igen (nincs ütközés)" sourceRef="Gateway_UtkozesEllenorzes" targetRef="Task_IgenyKuldese_Sikeres" />
+    <bpmn:sequenceFlow id="Flow_Utk_Nem" name="Nem (ellenőrzés nélkül / felületesen)" sourceRef="Gateway_UtkozesEllenorzes" targetRef="Task_IgenyKuldese_Utkozo" />
+    <bpmn:sequenceFlow id="Flow_Foglalt_1" sourceRef="Task_IgenyKuldese_Sikeres" targetRef="EndEvent_Sikeres_Manualis" />
+    <bpmn:sequenceFlow id="Flow_Ertesit" sourceRef="Task_IgenyKuldese_Sikeres" targetRef="Task_ResztvevokErtesitese" />
+    <bpmn:sequenceFlow id="Flow_UtkVizsg_2" sourceRef="Task_IgenyKuldese_Utkozo" targetRef="Gateway_Konfliktus_Fantom" />
+    <bpmn:sequenceFlow id="Flow_Fantom_Igen" name="Igen (ütközik)" sourceRef="Gateway_Konfliktus_Fantom" targetRef="EndEvent_Konfliktus_Utkozes" />
+    <bpmn:sequenceFlow id="Flow_Fantom_Nem" name="Nem (szerencsére üres)" sourceRef="Gateway_Konfliktus_Fantom" targetRef="EndEvent_Sikeres_AdHoc" />
+    <bpmn:sequenceFlow id="Flow_Szem_Vizsg" sourceRef="Task_FoglalasSzemelyesen" targetRef="Gateway_Konfliktus_Szemelyes" />
+    <bpmn:sequenceFlow id="Flow_Szem_Igen" name="Igen (már ott vannak)" sourceRef="Gateway_Konfliktus_Szemelyes" targetRef="EndEvent_Konfliktus_Szemelyes" />
+    <bpmn:sequenceFlow id="Flow_Szem_Nem" name="Nem (szabad)" sourceRef="Gateway_Konfliktus_Szemelyes" targetRef="EndEvent_Sikeres_Szemelyes" />
+    <bpmn:endEvent id="EndEvent_Sikeres_AdHoc" name="Terem elfoglalása">
+      <bpmn:incoming>Flow_Fantom_Nem</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:task id="Task_ResztvevokErtesitese" name="A résztvevők manuális értesítése a lefoglalt teremről">
+      <bpmn:incoming>Flow_Ertesit</bpmn:incoming>
+    </bpmn:task>
+    <bpmn:endEvent id="EndEvent_Sikeres_Szemelyes" name="Terem elfoglalása zavartalanul">
+      <bpmn:incoming>Flow_Szem_Nem</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:endEvent id="EndEvent_Konfliktus_Szemelyes" name="Kialakuló konfliktus a helyszínen, új terem keresése">
+      <bpmn:incoming>Flow_Szem_Igen</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:endEvent id="EndEvent_Konfliktus_Utkozes" name="Kialakuló probléma, másik terem keresése">
+      <bpmn:incoming>Flow_Fantom_Igen</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:endEvent id="EndEvent_Sikeres_Manualis" name="Terem elfoglalása">
+      <bpmn:incoming>Flow_Foglalt_1</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:task id="Task_Email" name="Emailben foglal">
+      <bpmn:incoming>Flow_Csat_3</bpmn:incoming>
+      <bpmn:outgoing>Flow_Mail_Utk</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_ICal" name="iCal használat">
+      <bpmn:incoming>Flow_Csat_2</bpmn:incoming>
+      <bpmn:outgoing>Flow_ICal_Utk</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:startEvent id="StartEvent_1" name="Teremfoglalási igény felmerül">
+      <bpmn:outgoing>Flow_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:exclusiveGateway id="Gateway_UtkozesEllenorzes" name="Ütközésvizsgálat manuálisan sikeres?">
+      <bpmn:incoming>Flow_Hoz_Utk</bpmn:incoming>
+      <bpmn:incoming>Flow_ICal_Utk</bpmn:incoming>
+      <bpmn:incoming>Flow_Mail_Utk</bpmn:incoming>
+      <bpmn:outgoing>Flow_Utk_Igen</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Utk_Nem</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Collaboration_AS_IS">
+      <bpmndi:BPMNShape id="Participant_Szervezet_di" bpmnElement="Participant_Szervezet" isHorizontal="true">
+        <dc:Bounds x="175" y="80" width="1185" height="770" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Igenylo_di" bpmnElement="Lane_Igenylo" isHorizontal="true">
+        <dc:Bounds x="205" y="80" width="1155" height="770" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Csatorna_di" bpmnElement="Gateway_Csatorna" isMarkerVisible="true">
+        <dc:Bounds x="320" y="235" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="275" y="206" width="69" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_HarmadikFel_di" bpmnElement="Task_HarmadikFel">
+        <dc:Bounds x="405" y="110" width="100" height="60" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Szemelyesen_di" bpmnElement="Task_Szemelyesen">
+        <dc:Bounds x="405" y="600" width="100" height="60" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_IgenyKuldese_Sikeres_di" bpmnElement="Task_IgenyKuldese_Sikeres">
+        <dc:Bounds x="685" y="130" width="110" height="60" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_IgenyKuldese_Utkozo_di" bpmnElement="Task_IgenyKuldese_Utkozo">
+        <dc:Bounds x="645" y="380" width="110" height="60" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Konfliktus_Fantom_di" bpmnElement="Gateway_Konfliktus_Fantom" isMarkerVisible="true">
+        <dc:Bounds x="800" y="385" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="859.5" y="396" width="73" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_FoglalasSzemelyesen_di" bpmnElement="Task_FoglalasSzemelyesen">
+        <dc:Bounds x="540" y="600" width="110" height="60" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Konfliktus_Szemelyes_di" bpmnElement="Gateway_Konfliktus_Szemelyes" isMarkerVisible="true">
+        <dc:Bounds x="690" y="605" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="750" y="626" width="86" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_Sikeres_AdHoc_di" bpmnElement="EndEvent_Sikeres_AdHoc">
+        <dc:Bounds x="1042" y="472" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1018" y="515" width="85" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ResztvevokErtesitese_di" bpmnElement="Task_ResztvevokErtesitese">
+        <dc:Bounds x="810" y="230" width="120" height="60" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_Sikeres_Szemelyes_di" bpmnElement="EndEvent_Sikeres_Szemelyes">
+        <dc:Bounds x="1042" y="552" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1018" y="595" width="85" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_Konfliktus_Szemelyes_di" bpmnElement="EndEvent_Konfliktus_Szemelyes">
+        <dc:Bounds x="1042" y="712" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1018" y="755" width="85" height="53" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_Konfliktus_Utkozes_di" bpmnElement="EndEvent_Konfliktus_Utkozes">
+        <dc:Bounds x="1042" y="322" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1018" y="365" width="85" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_Sikeres_Manualis_di" bpmnElement="EndEvent_Sikeres_Manualis">
+        <dc:Bounds x="1042" y="142" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1018" y="185" width="85" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Email_di" bpmnElement="Task_Email">
+        <dc:Bounds x="405" y="350" width="100" height="60" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ICal_di" bpmnElement="Task_ICal">
+        <dc:Bounds x="405" y="230" width="100" height="60" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="StartEvent_1_di" bpmnElement="StartEvent_1">
+        <dc:Bounds x="232" y="242" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="215" y="285" width="71" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_UtkozesEllenorzes_di" bpmnElement="Gateway_UtkozesEllenorzes" isMarkerVisible="true">
+        <dc:Bounds x="560" y="205" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="620" y="210" width="84" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_1_di" bpmnElement="Flow_1">
+        <di:waypoint x="268" y="260" />
+        <di:waypoint x="320" y="260" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Csat_1_di" bpmnElement="Flow_Csat_1">
+        <di:waypoint x="345" y="235" />
+        <di:waypoint x="345" y="140" />
+        <di:waypoint x="405" y="140" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Csat_2_di" bpmnElement="Flow_Csat_2">
+        <di:waypoint x="370" y="260" />
+        <di:waypoint x="405" y="260" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Csat_3_di" bpmnElement="Flow_Csat_3">
+        <di:waypoint x="345" y="285" />
+        <di:waypoint x="345" y="380" />
+        <di:waypoint x="405" y="380" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Csat_4_di" bpmnElement="Flow_Csat_4">
+        <di:waypoint x="345" y="285" />
+        <di:waypoint x="345" y="630" />
+        <di:waypoint x="405" y="630" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Hoz_Utk_di" bpmnElement="Flow_Hoz_Utk">
+        <di:waypoint x="505" y="140" />
+        <di:waypoint x="585" y="140" />
+        <di:waypoint x="585" y="205" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_ICal_Utk_di" bpmnElement="Flow_ICal_Utk">
+        <di:waypoint x="505" y="260" />
+        <di:waypoint x="533" y="260" />
+        <di:waypoint x="533" y="230" />
+        <di:waypoint x="560" y="230" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Mail_Utk_di" bpmnElement="Flow_Mail_Utk">
+        <di:waypoint x="455" y="350" />
+        <di:waypoint x="455" y="310" />
+        <di:waypoint x="585" y="310" />
+        <di:waypoint x="585" y="255" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Szemelyes_Start_di" bpmnElement="Flow_Szemelyes_Start">
+        <di:waypoint x="505" y="630" />
+        <di:waypoint x="540" y="630" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Utk_Igen_di" bpmnElement="Flow_Utk_Igen">
+        <di:waypoint x="585" y="205" />
+        <di:waypoint x="585" y="160" />
+        <di:waypoint x="685" y="160" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="603" y="116" width="54" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Utk_Nem_di" bpmnElement="Flow_Utk_Nem">
+        <di:waypoint x="585" y="255" />
+        <di:waypoint x="585" y="410" />
+        <di:waypoint x="645" y="410" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="589" y="300" width="81" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Foglalt_1_di" bpmnElement="Flow_Foglalt_1">
+        <di:waypoint x="795" y="160" />
+        <di:waypoint x="1042" y="160" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Ertesit_di" bpmnElement="Flow_Ertesit">
+        <di:waypoint x="740" y="190" />
+        <di:waypoint x="740" y="260" />
+        <di:waypoint x="810" y="260" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_UtkVizsg_2_di" bpmnElement="Flow_UtkVizsg_2">
+        <di:waypoint x="755" y="410" />
+        <di:waypoint x="800" y="410" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Fantom_Igen_di" bpmnElement="Flow_Fantom_Igen">
+        <di:waypoint x="825" y="385" />
+        <di:waypoint x="825" y="340" />
+        <di:waypoint x="1042" y="340" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="891" y="323" width="67" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Fantom_Nem_di" bpmnElement="Flow_Fantom_Nem">
+        <di:waypoint x="825" y="435" />
+        <di:waypoint x="825" y="490" />
+        <di:waypoint x="1042" y="490" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="885" y="456" width="90" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Szem_Vizsg_di" bpmnElement="Flow_Szem_Vizsg">
+        <di:waypoint x="650" y="630" />
+        <di:waypoint x="690" y="630" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Szem_Igen_di" bpmnElement="Flow_Szem_Igen">
+        <di:waypoint x="715" y="655" />
+        <di:waypoint x="715" y="730" />
+        <di:waypoint x="1042" y="730" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="814" y="696" width="95" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Szem_Nem_di" bpmnElement="Flow_Szem_Nem">
+        <di:waypoint x="715" y="605" />
+        <di:waypoint x="715" y="570" />
+        <di:waypoint x="1042" y="570" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="827" y="583" width="70" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

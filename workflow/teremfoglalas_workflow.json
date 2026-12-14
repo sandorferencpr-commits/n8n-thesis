@@ -1,0 +1,738 @@
+{
+  "name": "Booking Step2",
+  "nodes": [
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT * FROM booking_system.rooms WHERE capacity >= {{ $json['Létszám'] }}",
+        "additionalFields": {}
+      },
+      "id": "4a6a2899-14d8-4800-9517-a7e9c4de1cee",
+      "name": "Postgres: Szabad termek",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 1,
+      "position": [
+        2272,
+        96
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "postgres": {
+          "id": "Z10jRis6phgXh8O2",
+          "name": "Postgres account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=http://172.17.0.1/davical/caldav.php/admin/n8n/",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Depth",
+              "value": "1"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/xml; charset=utf-8"
+            },
+            {
+              "name": "X-HTTP-Method-Override",
+              "value": "REPORT"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/xml",
+        "body": "=<c:calendar-query xmlns:d=\"DAV:\" xmlns:c=\"urn:ietf:params:xml:ns:caldav\">\n  <d:prop>\n    <c:calendar-data />\n  </d:prop>\n  <c:filter>\n    <c:comp-filter name=\"VCALENDAR\">\n      <c:comp-filter name=\"VEVENT\">\n        <c:time-range start=\"{{ $('n8n Form Trigger').first().json[\"Foglalás dátuma\"].split('T')[0].replace(/-/g, '') }}T000000Z\" end=\"{{ $('n8n Form Trigger').first().json[\"Foglalás dátuma\"].split('T')[0].replace(/-/g, '') }}T235959Z\"/>\n      </c:comp-filter>\n    </c:comp-filter>\n  </c:filter>\n</c:calendar-query>",
+        "options": {}
+      },
+      "id": "711214e3-4bee-4bf9-936f-800f5ad803cc",
+      "name": "HTTP: DaviCAL lekérdezés",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [
+        2496,
+        112
+      ],
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "jFWmJxas59b0CphX",
+          "name": "Unnamed credential"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "formFields": {
+          "values": [
+            {
+              "fieldType": "html",
+              "html": "{{ $json.room_info_html }}"
+            },
+            {
+              "fieldLabel": "Választott terem",
+              "fieldType": "dropdown",
+              "defaultValue": " 1. opció (Ajánlott)",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "1. opció (Ajánlott)"
+                  },
+                  {
+                    "option": "2. opció (1. alternatíva)"
+                  },
+                  {
+                    "option": "3. opció (2. alternatíva)"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "Megjegyzés a foglaláshoz",
+              "fieldType": "textarea"
+            },
+            {
+              "fieldLabel": "Résztvevők email címei (vesszővel elválasztva)",
+              "fieldType": "textarea",
+              "placeholder": "például teszt@gmail.com, tesztelek@freemail.com, bela@outlook.com"
+            },
+            {
+              "fieldLabel": "Résztvevők értesítése",
+              "fieldType": "checkbox",
+              "defaultValue": "false",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Igen"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "options": {
+          "formTitle": "Teremfoglalás",
+          "buttonLabel": "Foglalás véglegesítése",
+          "customCss": ":root {\n\t--font-family: 'Inter', 'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;\n\t--font-weight-normal: 400;\n\t--font-weight-bold: 600;\n\n\t--font-size-body: 13px;\n\t--font-size-label: 12.5px;\n\t--font-size-input: 13.5px;\n\t--font-size-header: 20px;\n\t--font-size-paragraph: 13px;\n\t--font-size-error: 11.5px;\n\t--font-size-subheader: 13px;\n\n\t--color-background: #0d0f13;\n\t--color-card-bg: #161920;\n\t--color-card-border: #252932;\n\t--color-card-shadow: rgba(0, 0, 0, 0.45);\n\n\t--color-header: #ffffff;\n\t--color-header-subtext: #94a3b8;\n\t--color-label: #cbd5e1;\n\n\t--color-input-border: #282d38;\n\t--color-input-text: #f8fafc;\n\t--color-focus-border: #22c55e;\n\n\t/* Zöld főgomb fehér szöveggel */\n\t--color-submit-btn-bg: #16a34a;\n\t--color-submit-btn-text: #ffffff;\n\n\t--color-error: #f87171;\n\t--color-required: #f87171;\n\t--color-link: #e2e8f0;\n\t--color-html-text: #e2e8f0;\n\t--color-html-link: #ffffff;\n\t--color-clear-button-bg: #334155;\n\n\t/* Lekerekítések */\n\t--border-radius-card: 14px;\n\t--card-border-radius: 14px;\n\t--border-radius-input: 8px;\n\t--border-radius-clear-btn: 50%;\n\n\t/* Kompakt méretek és térközök */\n\t--container-width: 440px;\n\t--padding-container-top: 16px;\n\t--padding-card: 22px;\n\t--card-padding: 22px;\n\t--margin-bottom-card: 10px;\n\t--card-margin-bottom: 10px;\n\t--padding-form-input: 8px;\n\t--submit-btn-height: 40px;\n\t--checkbox-size: 16px;\n\n\t--box-shadow-card: 0 12px 32px var(--color-card-shadow);\n\t--opacity-placeholder: 0.45;\n}\n\n\n.form-header,\nh1 {\n\ttext-align: left !important;\n\tmargin: 0 0 14px 0 !important;\n\tletter-spacing: -0.02em;\n}\n\n.form-group,\n.input-wrapper,\n.inputs-wrapper > div {\n\tmargin-top: 0 !important;\n\tmargin-bottom: 10px !important;\n\tpadding: 0 !important;\n}\n\n.error-hidden,\n.error-message,\np[class*=\"error\"],\nspan[class*=\"error\"] {\n\tmargin: 4px 0 0 0 !important;\n\tpadding: 0 !important;\n\tmin-height: 0 !important;\n\tline-height: 1.25 !important;\n\tcolor: #f87171 !important;\n\tfont-size: 12px !important;\n}\n\nlabel,\n.form-label {\n\tdisplay: block !important;\n\tmargin: 0 0 4px 0 !important;\n\tfont-weight: 500 !important;\n\tcolor: #cbd5e1 !important;\n\tline-height: 1.3 !important;\n}\n\n/* Egységes input és select méretezés */\ninput[type=\"text\"],\ninput[type=\"email\"],\ninput[type=\"number\"],\ninput[type=\"date\"],\nselect {\n\tbox-sizing: border-box !important;\n\twidth: 100% !important;\n\theight: 38px !important;\n\tpadding: 0 12px !important;\n\tmargin: 0 !important;\n\tbackground-color: #111318 !important;\n\tcolor: #f8fafc !important;\n\tborder: 1px solid #282d38 !important;\n\tborder-radius: 8px !important;\n\tfont-size: 13.5px !important;\n\tline-height: 36px !important;\n\tcolor-scheme: dark;\n}\n\nselect {\n\tappearance: none !important;\n\t-webkit-appearance: none !important;\n\t-moz-appearance: none !important;\n\tpadding-right: 36px !important;\n\tbackground-image: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E\") !important;\n\tbackground-repeat: no-repeat !important;\n\tbackground-position: right 12px center !important;\n\tbackground-size: 16px 16px !important;\n}\n\ntextarea {\n\tbox-sizing: border-box !important;\n\twidth: 100% !important;\n\tmin-height: 54px !important;\n\theight: 54px !important;\n\tpadding: 8px 12px !important;\n\tmargin: 0 !important;\n\tbackground-color: #111318 !important;\n\tcolor: #f8fafc !important;\n\tborder: 1px solid #282d38 !important;\n\tborder-radius: 8px !important;\n\tfont-size: 13.5px !important;\n\tline-height: 1.4 !important;\n\tcolor-scheme: dark;\n}\n\ninput:focus,\nselect:focus,\ntextarea:focus {\n\tborder-color: #22c55e !important;\n\toutline: none !important;\n}\n\nbutton[type=\"submit\"],\n.submit-btn {\n\tmargin-top: 8px !important;\n\theight: 40px !important;\n\tbackground-color: #16a34a !important;\n\tcolor: #ffffff !important;\n\tfont-weight: 600 !important;\n\tfont-size: 14px !important;\n\tborder-radius: 8px !important;\n\tborder: none !important;\n\ttransition: background-color 0.15s ease;\n}\n\nbutton[type=\"submit\"]:hover,\n.submit-btn:hover {\n\tbackground-color: #15803d !important;\n\topacity: 1 !important;\n}\n\nform h3 {\n\tmargin: 0 0 10px 0 !important;\n\tpadding-bottom: 8px !important;\n\tborder-bottom: 1px solid #252932 !important;\n\tfont-size: 16px !important;\n\tfont-weight: 600 !important;\n\tcolor: #ffffff !important;\n\tline-height: 1.3 !important;\n}\n\nform table {\n\twidth: 100% !important;\n\tborder-collapse: collapse !important;\n\tmargin: 0 0 12px 0 !important;\n\tfont-size: 13px !important;\n\tline-height: 1.45 !important;\n}\n\nform table td {\n\tpadding: 6px 2px !important;\n\tborder-bottom: 1px solid #21252e !important;\n\tvertical-align: top !important;\n}\n\nform table td:first-child {\n\tcolor: #94a3b8 !important;\n\twidth: 44% !important;\n\tfont-weight: 400 !important;\n}\n\nform table td:last-child {\n\tcolor: #f8fafc !important;\n\tfont-weight: 600 !important;\n\ttext-align: right !important;\n}\n\nform blockquote {\n\tmargin: 10px 0 12px 0 !important;\n\tpadding: 10px 12px !important;\n\tborder-radius: 8px !important;\n\tfont-size: 12.5px !important;\n\tline-height: 1.45 !important;\n\tbackground: rgba(34, 197, 94, 0.12) !important;\n\tborder: 1px solid rgba(34, 197, 94, 0.25) !important;\n\tborder-left: 3px solid #22c55e !important;\n\tcolor: #86efac !important;\n}\n\nform blockquote.warn {\n\tbackground: rgba(245, 158, 11, 0.12) !important;\n\tborder-color: rgba(245, 158, 11, 0.25) !important;\n\tborder-left-color: #f59e0b !important;\n\tcolor: #fcd34d !important;\n}\n\nform blockquote.err {\n\tbackground: rgba(239, 68, 68, 0.12) !important;\n\tborder-color: rgba(239, 68, 68, 0.25) !important;\n\tborder-left-color: #ef4444 !important;\n\tcolor: #fca5a5 !important;\n}\n\nform p {\n\tmargin: 8px 0 4px 0 !important;\n\tfont-size: 12.5px !important;\n\tline-height: 1.4 !important;\n\tcolor: #cbd5e1 !important;\n}\n\nform ul {\n\tmargin: 4px 0 10px 0 !important;\n\tpadding-left: 18px !important;\n\tfont-size: 12.5px !important;\n\tline-height: 1.55 !important;\n\tcolor: #94a3b8 !important;\n}\n\nform ul b,\nform ul strong {\n\tcolor: #f8fafc !important;\n}"
+        }
+      },
+      "id": "bad9ec9b-505c-4bdc-9e9b-b197d7a270c1",
+      "name": "n8n Form: Választás",
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 1,
+      "position": [
+        3072,
+        -32
+      ],
+      "webhookId": "f598b944-694c-4747-9be5-46f11c757698"
+    },
+    {
+      "parameters": {
+        "method": "PUT",
+        "url": "=http://172.17.0.1/davical/caldav.php/admin/n8n/{{ $json.eventUid }}.ics",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "text/calendar; charset=utf-8"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "text/calendar",
+        "body": "=BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:-//n8n//Teremfoglalo//HU\nBEGIN:VEVENT\nUID:{{ $json.eventUid }}@sandorferencpr.hu\nDTSTAMP:{{ $json.dtStamp }}\nDTSTART;TZID=Europe/Budapest:{{ $json.dtStart }}\nDTEND;TZID=Europe/Budapest:{{ $json.dtEnd }}{{ $json.rrule }}\nSUMMARY:{{ $json.summary }}\nLOCATION:{{ $json.terem }}\nDESCRIPTION:{{ $json.description }}\nEND:VEVENT\nEND:VCALENDAR",
+        "options": {}
+      },
+      "id": "6a846296-61e5-425a-b37c-a35b66a6bf50",
+      "name": "HTTP: Mentés DaviCAL-ba",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [
+        3248,
+        176
+      ],
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "jFWmJxas59b0CphX",
+          "name": "Unnamed credential"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const trigger = $('n8n Form Trigger').first().json;\nconst logic = $('Logic: Ütközésvizsgálat és időtartam-optimalizálás').first().json;\nconst valasztas = $('n8n Form: Választás').first().json;\n\nconst valasztottOpcio = (valasztas[\"Választott terem\"] || \"\").trim();\nconst megjegyzes = (valasztas[\"Megjegyzés a foglaláshoz\"] || \"\").trim();\nconst resztvevokRaw = valasztas[\"Résztvevők email címei (vesszővel elválasztva)\"] || \"\";\nconst igenyeltLetszam = parseInt(trigger[\"Létszám\"] || 0, 10);\n\nconst resztvevokLista = resztvevokRaw\n  .split(',')\n  .map(e => e.trim())\n  .filter(e => /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(e))\n  .join(', ');\n\nlet szabadTermek = [];\ntry {\n  szabadTermek = JSON.parse(logic.szabad_termek_json || \"[]\");\n} catch (e) {\n  szabadTermek = [];\n}\n\nlet valasztottIndex = 0;\nif (valasztottOpcio.startsWith(\"2.\")) {\n  valasztottIndex = 1;\n} else if (valasztottOpcio.startsWith(\"3.\")) {\n  valasztottIndex = 2;\n}\n\nconst kivalasztottObj = szabadTermek[valasztottIndex] || szabadTermek[0];\n\nconst vegsoTerem = kivalasztottObj ? kivalasztottObj.name : logic.legjobb_terem;\nconst vegsoKapacitas = kivalasztottObj ? kivalasztottObj.capacity : \"\";\nconst idotartamPerc = kivalasztottObj ? parseInt(kivalasztottObj.ujTartam, 10) : parseInt(logic.uj_tartam, 10);\nconst figyelmeztetesek = kivalasztottObj && Array.isArray(kivalasztottObj.figyelmeztetesek) ? kivalasztottObj.figyelmeztetesek : [];\n\nconst datumStr = (trigger[\"Foglalás dátuma\"] || \"\").split('T')[0];\nconst vegDatumStr = logic.veg_datum || \"\";\nconst kezdesStr = trigger[\"Kezdeti időpont\"].trim();\nconst foglalasTipusa = trigger[\"Foglalás típusa\"] || \"Egyszeri foglalás\";\n\nconst [ora, perc] = kezdesStr.split(':').map(Number);\nconst dParts = datumStr.split('-').map(Number);\n\nconst startDate = new Date(dParts[0], dParts[1] - 1, dParts[2], ora, perc, 0);\nconst endDate = new Date(startDate.getTime() + idotartamPerc * 60000);\n\nfunction toLocalIcsFormat(date) {\n  const pad = (n) => n.toString().padStart(2, '0');\n  return `${date.getFullYear()}${pad(date.getMonth() + 1)}${pad(date.getDate())}T${pad(date.getHours())}${pad(date.getMinutes())}${pad(date.getSeconds())}`;\n}\n\nfunction toUtcDtstamp(date) {\n  return date.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';\n}\n\nconst generateUUID = () => 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {\n  const r = Math.random() * 16 | 0;\n  const v = c === 'x' ? r : (r & 0x3 | 0x8);\n  return v.toString(16);\n});\n\nconst leiras = megjegyzes\n  ? `Foglalva n8n rendszeren keresztül. Megjegyzés: ${megjegyzes.replace(/\\r?\\n/g, ' ')}`\n  : \"Foglalva n8n rendszeren keresztül.\";\n\nconst vanFigyelmeztetes = figyelmeztetesek.length > 0;\nconst cardBorder = vanFigyelmeztetes ? \"#d97706\" : \"#16a34a\";\nconst badgeBg = vanFigyelmeztetes ? \"#fffbeb\" : \"#f0fdf4\";\nconst badgeColor = vanFigyelmeztetes ? \"#92400e\" : \"#166534\";\nconst statusTitle = vanFigyelmeztetes\n  ? \"! Foglalható módosítással / figyelmeztetéssel\"\n  : \"✓ A megadott időpont zavartalanul foglalható\";\nconst figyHtml = figyelmeztetesek.map(f => `<div style=\"margin-top: 6px;\">• ${f}</div>`).join('');\n\nconst tipusSzoveg = foglalasTipusa !== \"Egyszeri foglalás\" && vegDatumStr\n  ? `${foglalasTipusa} (eddig: ${vegDatumStr})`\n  : foglalasTipusa;\n\nconst emailHtml = `\n<div style=\"max-width: 560px; margin: 0 auto; font-family: Arial, sans-serif; background: #f1f5f9; padding: 24px; color: #1e293b;\">\n  <div style=\"background: #ffffff; border: 1px solid #e2e8f0; border-top: 4px solid ${cardBorder}; border-radius: 8px; padding: 24px;\">\n    <h2 style=\"margin: 0 0 8px 0; font-size: 18px; color: #0f172a;\">Teremfoglalás visszaigazolása</h2>\n    <p style=\"margin: 0 0 18px 0; font-size: 14px; line-height: 1.5; color: #475569;\">Az alábbi paraméterekkel rögzítettük a foglalást a tanszéki naptárban:</p>\n    <table style=\"width: 100%; border-collapse: collapse; font-size: 14px; margin-bottom: 18px;\">\n      <tr><td style=\"padding: 8px 0; border-bottom: 1px solid #f1f5f9; color: #64748b; width: 150px;\">Terem</td><td style=\"padding: 8px 0; border-bottom: 1px solid #f1f5f9; font-weight: bold; color: #0f172a;\">${vegsoTerem}${vegsoKapacitas ? ` (max. ${vegsoKapacitas} fő)` : ''}</td></tr>\n      <tr><td style=\"padding: 8px 0; border-bottom: 1px solid #f1f5f9; color: #64748b;\">Igényelt létszám</td><td style=\"padding: 8px 0; border-bottom: 1px solid #f1f5f9; color: #0f172a;\">${igenyeltLetszam} fő</td></tr>\n      <tr><td style=\"padding: 8px 0; border-bottom: 1px solid #f1f5f9; color: #64748b;\">Dátum</td><td style=\"padding: 8px 0; border-bottom: 1px solid #f1f5f9; color: #0f172a;\">${datumStr}</td></tr>\n      <tr><td style=\"padding: 8px 0; border-bottom: 1px solid #f1f5f9; color: #64748b;\">Időpont</td><td style=\"padding: 8px 0; border-bottom: 1px solid #f1f5f9; color: #0f172a;\">${kezdesStr} (${idotartamPerc} perc)</td></tr>\n      <tr><td style=\"padding: 8px 0; border-bottom: 1px solid #f1f5f9; color: #64748b;\">Típus</td><td style=\"padding: 8px 0; border-bottom: 1px solid #f1f5f9; color: #0f172a;\">${tipusSzoveg}</td></tr>\n      ${megjegyzes ? `<tr><td style=\"padding: 8px 0; color: #64748b;\">Megjegyzés</td><td style=\"padding: 8px 0; color: #0f172a;\">${megjegyzes}</td></tr>` : ''}\n    </table>\n    <div style=\"padding: 12px 14px; background: ${badgeBg}; border-left: 3px solid ${cardBorder}; color: ${badgeColor}; border-radius: 6px; font-size: 13px; line-height: 1.5;\">\n      <b>${statusTitle}</b>\n      ${figyHtml}\n    </div>\n  </div>\n</div>`;\n\nreturn [{\n  json: {\n    dtStamp: toUtcDtstamp(new Date()),\n    dtStart: toLocalIcsFormat(startDate),\n    dtEnd: toLocalIcsFormat(endDate),\n    summary: `Teremfoglalás: ${trigger[\"E-mail cím\"] || \"\"}`,\n    description: leiras,\n    path: logic.path,\n    terem: vegsoTerem,\n    idotartam_perc: idotartamPerc,\n    recipient_emails: resztvevokLista,\n    foglalo_email: trigger[\"E-mail cím\"],\n    eventUid: generateUUID(),\n    rrule: logic.rrule,\n    email_html: emailHtml\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3072,
+        320
+      ],
+      "id": "1fa57dde-049d-4e71-b591-87d2fce65567",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "formTitle": "Teremfoglalás",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "E-mail cím",
+              "fieldType": "email",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Foglalás dátuma",
+              "fieldType": "date",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Létszám",
+              "fieldType": "number",
+              "placeholder": "Igényelt kapacitás",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Kezdeti időpont",
+              "placeholder": "( például 10:30 )",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Időtartam (percben)",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "15"
+                  },
+                  {
+                    "option": "30"
+                  },
+                  {
+                    "option": "45"
+                  },
+                  {
+                    "option": "60"
+                  },
+                  {
+                    "option": "90"
+                  },
+                  {
+                    "option": "120"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Foglalás típusa",
+              "fieldType": "dropdown",
+              "defaultValue": "Egyszeri foglalás",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Egyszeri foglalás"
+                  },
+                  {
+                    "option": "Naponta ismétlődő"
+                  },
+                  {
+                    "option": "Hetente ismétlődő"
+                  },
+                  {
+                    "option": "Havonta ismétlődő"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Utolsó nap dátuma",
+              "fieldType": "date"
+            }
+          ]
+        },
+        "responseMode": "lastNode",
+        "options": {
+          "appendAttribution": false,
+          "buttonLabel": "Tovább",
+          "ignoreBots": false,
+          "customCss": ":root {\n\t--font-family: 'Inter', 'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;\n\t--font-weight-normal: 400;\n\t--font-weight-bold: 600;\n\n\t--font-size-body: 13px;\n\t--font-size-label: 12.5px;\n\t--font-size-input: 13.5px;\n\t--font-size-header: 20px;\n\t--font-size-paragraph: 13px;\n\t--font-size-error: 11.5px;\n\t--font-size-subheader: 13px;\n\n\t--color-background: #0d0f13;\n\t--color-card-bg: #161920;\n\t--color-card-border: #252932;\n\t--color-card-shadow: rgba(0, 0, 0, 0.45);\n\n\t--color-header: #ffffff;\n\t--color-header-subtext: #94a3b8;\n\t--color-label: #cbd5e1;\n\n\t--color-input-border: #282d38;\n\t--color-input-text: #f8fafc;\n\t--color-focus-border: #22c55e;\n\n\t/* Zöld főgomb fehér szöveggel */\n\t--color-submit-btn-bg: #16a34a;\n\t--color-submit-btn-text: #ffffff;\n\n\t--color-error: #f87171;\n\t--color-required: #f87171;\n\t--color-link: #e2e8f0;\n\t--color-html-text: #e2e8f0;\n\t--color-html-link: #ffffff;\n\t--color-clear-button-bg: #334155;\n\n\t/* Lekerekítések */\n\t--border-radius-card: 14px;\n\t--card-border-radius: 14px;\n\t--border-radius-input: 8px;\n\t--border-radius-clear-btn: 50%;\n\n\t/* Kompakt méretek és térközök */\n\t--container-width: 440px;\n\t--padding-container-top: 16px;\n\t--padding-card: 22px;\n\t--card-padding: 22px;\n\t--margin-bottom-card: 10px;\n\t--card-margin-bottom: 10px;\n\t--padding-form-input: 8px;\n\t--submit-btn-height: 40px;\n\t--checkbox-size: 16px;\n\n\t--box-shadow-card: 0 12px 32px var(--color-card-shadow);\n\t--opacity-placeholder: 0.45;\n}\n\n\n.form-header,\nh1 {\n\ttext-align: left !important;\n\tmargin: 0 0 14px 0 !important;\n\tletter-spacing: -0.02em;\n}\n\n.form-group,\n.input-wrapper,\n.inputs-wrapper > div {\n\tmargin-top: 0 !important;\n\tmargin-bottom: 10px !important;\n\tpadding: 0 !important;\n}\n\n.error-hidden,\n.error-message,\np[class*=\"error\"],\nspan[class*=\"error\"] {\n\tmargin: 4px 0 0 0 !important;\n\tpadding: 0 !important;\n\tmin-height: 0 !important;\n\tline-height: 1.25 !important;\n\tcolor: #f87171 !important;\n\tfont-size: 12px !important;\n}\n\nlabel,\n.form-label {\n\tdisplay: block !important;\n\tmargin: 0 0 4px 0 !important;\n\tfont-weight: 500 !important;\n\tcolor: #cbd5e1 !important;\n\tline-height: 1.3 !important;\n}\n\n/* Egységes input és select méretezés */\ninput[type=\"text\"],\ninput[type=\"email\"],\ninput[type=\"number\"],\ninput[type=\"date\"],\nselect {\n\tbox-sizing: border-box !important;\n\twidth: 100% !important;\n\theight: 38px !important;\n\tpadding: 0 12px !important;\n\tmargin: 0 !important;\n\tbackground-color: #111318 !important;\n\tcolor: #f8fafc !important;\n\tborder: 1px solid #282d38 !important;\n\tborder-radius: 8px !important;\n\tfont-size: 13.5px !important;\n\tline-height: 36px !important;\n\tcolor-scheme: dark;\n}\n\nselect {\n\tappearance: none !important;\n\t-webkit-appearance: none !important;\n\t-moz-appearance: none !important;\n\tpadding-right: 36px !important;\n\tbackground-image: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E\") !important;\n\tbackground-repeat: no-repeat !important;\n\tbackground-position: right 12px center !important;\n\tbackground-size: 16px 16px !important;\n}\n\ntextarea {\n\tbox-sizing: border-box !important;\n\twidth: 100% !important;\n\tmin-height: 54px !important;\n\theight: 54px !important;\n\tpadding: 8px 12px !important;\n\tmargin: 0 !important;\n\tbackground-color: #111318 !important;\n\tcolor: #f8fafc !important;\n\tborder: 1px solid #282d38 !important;\n\tborder-radius: 8px !important;\n\tfont-size: 13.5px !important;\n\tline-height: 1.4 !important;\n\tcolor-scheme: dark;\n}\n\ninput:focus,\nselect:focus,\ntextarea:focus {\n\tborder-color: #22c55e !important;\n\toutline: none !important;\n}\n\nbutton[type=\"submit\"],\n.submit-btn {\n\tmargin-top: 8px !important;\n\theight: 40px !important;\n\tbackground-color: #16a34a !important;\n\tcolor: #ffffff !important;\n\tfont-weight: 600 !important;\n\tfont-size: 14px !important;\n\tborder-radius: 8px !important;\n\tborder: none !important;\n\ttransition: background-color 0.15s ease;\n}\n\nbutton[type=\"submit\"]:hover,\n.submit-btn:hover {\n\tbackground-color: #15803d !important;\n\topacity: 1 !important;\n}\n\nform h3 {\n\tmargin: 0 0 10px 0 !important;\n\tpadding-bottom: 8px !important;\n\tborder-bottom: 1px solid #252932 !important;\n\tfont-size: 16px !important;\n\tfont-weight: 600 !important;\n\tcolor: #ffffff !important;\n\tline-height: 1.3 !important;\n}\n\nform table {\n\twidth: 100% !important;\n\tborder-collapse: collapse !important;\n\tmargin: 0 0 12px 0 !important;\n\tfont-size: 13px !important;\n\tline-height: 1.45 !important;\n}\n\nform table td {\n\tpadding: 6px 2px !important;\n\tborder-bottom: 1px solid #21252e !important;\n\tvertical-align: top !important;\n}\n\nform table td:first-child {\n\tcolor: #94a3b8 !important;\n\twidth: 44% !important;\n\tfont-weight: 400 !important;\n}\n\nform table td:last-child {\n\tcolor: #f8fafc !important;\n\tfont-weight: 600 !important;\n\ttext-align: right !important;\n}\n\nform blockquote {\n\tmargin: 10px 0 12px 0 !important;\n\tpadding: 10px 12px !important;\n\tborder-radius: 8px !important;\n\tfont-size: 12.5px !important;\n\tline-height: 1.45 !important;\n\tbackground: rgba(34, 197, 94, 0.12) !important;\n\tborder: 1px solid rgba(34, 197, 94, 0.25) !important;\n\tborder-left: 3px solid #22c55e !important;\n\tcolor: #86efac !important;\n}\n\nform blockquote.warn {\n\tbackground: rgba(245, 158, 11, 0.12) !important;\n\tborder-color: rgba(245, 158, 11, 0.25) !important;\n\tborder-left-color: #f59e0b !important;\n\tcolor: #fcd34d !important;\n}\n\nform blockquote.err {\n\tbackground: rgba(239, 68, 68, 0.12) !important;\n\tborder-color: rgba(239, 68, 68, 0.25) !important;\n\tborder-left-color: #ef4444 !important;\n\tcolor: #fca5a5 !important;\n}\n\nform p {\n\tmargin: 8px 0 4px 0 !important;\n\tfont-size: 12.5px !important;\n\tline-height: 1.4 !important;\n\tcolor: #cbd5e1 !important;\n}\n\nform ul {\n\tmargin: 4px 0 10px 0 !important;\n\tpadding-left: 18px !important;\n\tfont-size: 12.5px !important;\n\tline-height: 1.55 !important;\n\tcolor: #94a3b8 !important;\n}\n\nform ul b,\nform ul strong {\n\tcolor: #f8fafc !important;\n}"
+        }
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.5,
+      "position": [
+        2000,
+        176
+      ],
+      "id": "5d201cff-49c6-4776-bbbe-bfb2a65f4159",
+      "name": "n8n Form Trigger",
+      "webhookId": "e34fad5b-594b-456a-81f6-2659472ac710",
+      "retryOnFail": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "limitWaitTime": "={{ false }}",
+        "options": {
+          "formTitle": "Sikeres teremfoglalás!",
+          "formDescription": "A foglaló és a résztvevők sikeresen kiértesítve!",
+          "buttonLabel": "Visszatérés a kezdőoldalra",
+          "customCss": ":root {\n\t--font-family: 'Inter', 'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;\n\t--font-weight-normal: 400;\n\t--font-weight-bold: 600;\n\n\t--font-size-body: 13px;\n\t--font-size-label: 12.5px;\n\t--font-size-input: 13.5px;\n\t--font-size-header: 20px;\n\t--font-size-paragraph: 13px;\n\t--font-size-error: 11.5px;\n\t--font-size-subheader: 13px;\n\n\t--color-background: #0d0f13;\n\t--color-card-bg: #161920;\n\t--color-card-border: #252932;\n\t--color-card-shadow: rgba(0, 0, 0, 0.45);\n\n\t--color-header: #ffffff;\n\t--color-header-subtext: #94a3b8;\n\t--color-label: #cbd5e1;\n\n\t--color-input-border: #282d38;\n\t--color-input-text: #f8fafc;\n\t--color-focus-border: #22c55e;\n\n\t/* Zöld főgomb fehér szöveggel */\n\t--color-submit-btn-bg: #16a34a;\n\t--color-submit-btn-text: #ffffff;\n\n\t--color-error: #f87171;\n\t--color-required: #f87171;\n\t--color-link: #e2e8f0;\n\t--color-html-text: #e2e8f0;\n\t--color-html-link: #ffffff;\n\t--color-clear-button-bg: #334155;\n\n\t/* Lekerekítések */\n\t--border-radius-card: 14px;\n\t--card-border-radius: 14px;\n\t--border-radius-input: 8px;\n\t--border-radius-clear-btn: 50%;\n\n\t/* Kompakt méretek és térközök */\n\t--container-width: 440px;\n\t--padding-container-top: 16px;\n\t--padding-card: 22px;\n\t--card-padding: 22px;\n\t--margin-bottom-card: 10px;\n\t--card-margin-bottom: 10px;\n\t--padding-form-input: 8px;\n\t--submit-btn-height: 40px;\n\t--checkbox-size: 16px;\n\n\t--box-shadow-card: 0 12px 32px var(--color-card-shadow);\n\t--opacity-placeholder: 0.45;\n}\n\n\n.form-header,\nh1 {\n\ttext-align: left !important;\n\tmargin: 0 0 14px 0 !important;\n\tletter-spacing: -0.02em;\n}\n\n.form-group,\n.input-wrapper,\n.inputs-wrapper > div {\n\tmargin-top: 0 !important;\n\tmargin-bottom: 10px !important;\n\tpadding: 0 !important;\n}\n\n.error-hidden,\n.error-message,\np[class*=\"error\"],\nspan[class*=\"error\"] {\n\tmargin: 4px 0 0 0 !important;\n\tpadding: 0 !important;\n\tmin-height: 0 !important;\n\tline-height: 1.25 !important;\n\tcolor: #f87171 !important;\n\tfont-size: 12px !important;\n}\n\nlabel,\n.form-label {\n\tdisplay: block !important;\n\tmargin: 0 0 4px 0 !important;\n\tfont-weight: 500 !important;\n\tcolor: #cbd5e1 !important;\n\tline-height: 1.3 !important;\n}\n\n/* Egységes input és select méretezés */\ninput[type=\"text\"],\ninput[type=\"email\"],\ninput[type=\"number\"],\ninput[type=\"date\"],\nselect {\n\tbox-sizing: border-box !important;\n\twidth: 100% !important;\n\theight: 38px !important;\n\tpadding: 0 12px !important;\n\tmargin: 0 !important;\n\tbackground-color: #111318 !important;\n\tcolor: #f8fafc !important;\n\tborder: 1px solid #282d38 !important;\n\tborder-radius: 8px !important;\n\tfont-size: 13.5px !important;\n\tline-height: 36px !important;\n\tcolor-scheme: dark;\n}\n\nselect {\n\tappearance: none !important;\n\t-webkit-appearance: none !important;\n\t-moz-appearance: none !important;\n\tpadding-right: 36px !important;\n\tbackground-image: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E\") !important;\n\tbackground-repeat: no-repeat !important;\n\tbackground-position: right 12px center !important;\n\tbackground-size: 16px 16px !important;\n}\n\ntextarea {\n\tbox-sizing: border-box !important;\n\twidth: 100% !important;\n\tmin-height: 54px !important;\n\theight: 54px !important;\n\tpadding: 8px 12px !important;\n\tmargin: 0 !important;\n\tbackground-color: #111318 !important;\n\tcolor: #f8fafc !important;\n\tborder: 1px solid #282d38 !important;\n\tborder-radius: 8px !important;\n\tfont-size: 13.5px !important;\n\tline-height: 1.4 !important;\n\tcolor-scheme: dark;\n}\n\ninput:focus,\nselect:focus,\ntextarea:focus {\n\tborder-color: #22c55e !important;\n\toutline: none !important;\n}\n\nbutton[type=\"submit\"],\n.submit-btn {\n\tmargin-top: 8px !important;\n\theight: 40px !important;\n\tbackground-color: #16a34a !important;\n\tcolor: #ffffff !important;\n\tfont-weight: 600 !important;\n\tfont-size: 14px !important;\n\tborder-radius: 8px !important;\n\tborder: none !important;\n\ttransition: background-color 0.15s ease;\n}\n\nbutton[type=\"submit\"]:hover,\n.submit-btn:hover {\n\tbackground-color: #15803d !important;\n\topacity: 1 !important;\n}\n\nform h3 {\n\tmargin: 0 0 10px 0 !important;\n\tpadding-bottom: 8px !important;\n\tborder-bottom: 1px solid #252932 !important;\n\tfont-size: 16px !important;\n\tfont-weight: 600 !important;\n\tcolor: #ffffff !important;\n\tline-height: 1.3 !important;\n}\n\nform table {\n\twidth: 100% !important;\n\tborder-collapse: collapse !important;\n\tmargin: 0 0 12px 0 !important;\n\tfont-size: 13px !important;\n\tline-height: 1.45 !important;\n}\n\nform table td {\n\tpadding: 6px 2px !important;\n\tborder-bottom: 1px solid #21252e !important;\n\tvertical-align: top !important;\n}\n\nform table td:first-child {\n\tcolor: #94a3b8 !important;\n\twidth: 44% !important;\n\tfont-weight: 400 !important;\n}\n\nform table td:last-child {\n\tcolor: #f8fafc !important;\n\tfont-weight: 600 !important;\n\ttext-align: right !important;\n}\n\nform blockquote {\n\tmargin: 10px 0 12px 0 !important;\n\tpadding: 10px 12px !important;\n\tborder-radius: 8px !important;\n\tfont-size: 12.5px !important;\n\tline-height: 1.45 !important;\n\tbackground: rgba(34, 197, 94, 0.12) !important;\n\tborder: 1px solid rgba(34, 197, 94, 0.25) !important;\n\tborder-left: 3px solid #22c55e !important;\n\tcolor: #86efac !important;\n}\n\nform blockquote.warn {\n\tbackground: rgba(245, 158, 11, 0.12) !important;\n\tborder-color: rgba(245, 158, 11, 0.25) !important;\n\tborder-left-color: #f59e0b !important;\n\tcolor: #fcd34d !important;\n}\n\nform blockquote.err {\n\tbackground: rgba(239, 68, 68, 0.12) !important;\n\tborder-color: rgba(239, 68, 68, 0.25) !important;\n\tborder-left-color: #ef4444 !important;\n\tcolor: #fca5a5 !important;\n}\n\nform p {\n\tmargin: 8px 0 4px 0 !important;\n\tfont-size: 12.5px !important;\n\tline-height: 1.4 !important;\n\tcolor: #cbd5e1 !important;\n}\n\nform ul {\n\tmargin: 4px 0 10px 0 !important;\n\tpadding-left: 18px !important;\n\tfont-size: 12.5px !important;\n\tline-height: 1.55 !important;\n\tcolor: #94a3b8 !important;\n}\n\nform ul b,\nform ul strong {\n\tcolor: #f8fafc !important;\n}"
+        }
+      },
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.5,
+      "position": [
+        3968,
+        96
+      ],
+      "id": "f8b95270-66a1-491e-861f-0a741a352f74",
+      "name": "Form",
+      "webhookId": "eaa611c9-3234-4769-a8ee-72c00665592a"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "6c8c788a-3ea8-4df4-a55c-e8014240930e",
+              "leftValue": "={{ $json.szabad_e }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        2800,
+        -64
+      ],
+      "id": "cd2bdc42-d914-4c6a-a7ca-5e5b7ca50d0e",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "respondWith": "redirect",
+        "redirectUrl": "https://sandorferencpr.hu:5678/form/e34fad5b-594b-456a-81f6-2659472ac710",
+        "options": {
+          "customCss": ":root {\n\t--font-family: 'Inter', 'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;\n\t--font-weight-normal: 400;\n\t--font-weight-bold: 600;\n\n\t--font-size-body: 13px;\n\t--font-size-label: 12.5px;\n\t--font-size-input: 13.5px;\n\t--font-size-header: 20px;\n\t--font-size-paragraph: 13px;\n\t--font-size-error: 11.5px;\n\t--font-size-subheader: 13px;\n\n\t--color-background: #0d0f13;\n\t--color-card-bg: #161920;\n\t--color-card-border: #252932;\n\t--color-card-shadow: rgba(0, 0, 0, 0.45);\n\n\t--color-header: #ffffff;\n\t--color-header-subtext: #94a3b8;\n\t--color-label: #cbd5e1;\n\n\t--color-input-border: #282d38;\n\t--color-input-text: #f8fafc;\n\t--color-focus-border: #22c55e;\n\n\t/* Zöld főgomb fehér szöveggel */\n\t--color-submit-btn-bg: #16a34a;\n\t--color-submit-btn-text: #ffffff;\n\n\t--color-error: #f87171;\n\t--color-required: #f87171;\n\t--color-link: #e2e8f0;\n\t--color-html-text: #e2e8f0;\n\t--color-html-link: #ffffff;\n\t--color-clear-button-bg: #334155;\n\n\t/* Lekerekítések */\n\t--border-radius-card: 14px;\n\t--card-border-radius: 14px;\n\t--border-radius-input: 8px;\n\t--border-radius-clear-btn: 50%;\n\n\t/* Kompakt méretek és térközök */\n\t--container-width: 440px;\n\t--padding-container-top: 16px;\n\t--padding-card: 22px;\n\t--card-padding: 22px;\n\t--margin-bottom-card: 10px;\n\t--card-margin-bottom: 10px;\n\t--padding-form-input: 8px;\n\t--submit-btn-height: 40px;\n\t--checkbox-size: 16px;\n\n\t--box-shadow-card: 0 12px 32px var(--color-card-shadow);\n\t--opacity-placeholder: 0.45;\n}\n\n\n.form-header,\nh1 {\n\ttext-align: left !important;\n\tmargin: 0 0 14px 0 !important;\n\tletter-spacing: -0.02em;\n}\n\n.form-group,\n.input-wrapper,\n.inputs-wrapper > div {\n\tmargin-top: 0 !important;\n\tmargin-bottom: 10px !important;\n\tpadding: 0 !important;\n}\n\n.error-hidden,\n.error-message,\np[class*=\"error\"],\nspan[class*=\"error\"] {\n\tmargin: 4px 0 0 0 !important;\n\tpadding: 0 !important;\n\tmin-height: 0 !important;\n\tline-height: 1.25 !important;\n\tcolor: #f87171 !important;\n\tfont-size: 12px !important;\n}\n\nlabel,\n.form-label {\n\tdisplay: block !important;\n\tmargin: 0 0 4px 0 !important;\n\tfont-weight: 500 !important;\n\tcolor: #cbd5e1 !important;\n\tline-height: 1.3 !important;\n}\n\n/* Egységes input és select méretezés */\ninput[type=\"text\"],\ninput[type=\"email\"],\ninput[type=\"number\"],\ninput[type=\"date\"],\nselect {\n\tbox-sizing: border-box !important;\n\twidth: 100% !important;\n\theight: 38px !important;\n\tpadding: 0 12px !important;\n\tmargin: 0 !important;\n\tbackground-color: #111318 !important;\n\tcolor: #f8fafc !important;\n\tborder: 1px solid #282d38 !important;\n\tborder-radius: 8px !important;\n\tfont-size: 13.5px !important;\n\tline-height: 36px !important;\n\tcolor-scheme: dark;\n}\n\nselect {\n\tappearance: none !important;\n\t-webkit-appearance: none !important;\n\t-moz-appearance: none !important;\n\tpadding-right: 36px !important;\n\tbackground-image: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E\") !important;\n\tbackground-repeat: no-repeat !important;\n\tbackground-position: right 12px center !important;\n\tbackground-size: 16px 16px !important;\n}\n\ntextarea {\n\tbox-sizing: border-box !important;\n\twidth: 100% !important;\n\tmin-height: 54px !important;\n\theight: 54px !important;\n\tpadding: 8px 12px !important;\n\tmargin: 0 !important;\n\tbackground-color: #111318 !important;\n\tcolor: #f8fafc !important;\n\tborder: 1px solid #282d38 !important;\n\tborder-radius: 8px !important;\n\tfont-size: 13.5px !important;\n\tline-height: 1.4 !important;\n\tcolor-scheme: dark;\n}\n\ninput:focus,\nselect:focus,\ntextarea:focus {\n\tborder-color: #22c55e !important;\n\toutline: none !important;\n}\n\nbutton[type=\"submit\"],\n.submit-btn {\n\tmargin-top: 8px !important;\n\theight: 40px !important;\n\tbackground-color: #16a34a !important;\n\tcolor: #ffffff !important;\n\tfont-weight: 600 !important;\n\tfont-size: 14px !important;\n\tborder-radius: 8px !important;\n\tborder: none !important;\n\ttransition: background-color 0.15s ease;\n}\n\nbutton[type=\"submit\"]:hover,\n.submit-btn:hover {\n\tbackground-color: #15803d !important;\n\topacity: 1 !important;\n}\n\nform h3 {\n\tmargin: 0 0 10px 0 !important;\n\tpadding-bottom: 8px !important;\n\tborder-bottom: 1px solid #252932 !important;\n\tfont-size: 16px !important;\n\tfont-weight: 600 !important;\n\tcolor: #ffffff !important;\n\tline-height: 1.3 !important;\n}\n\nform table {\n\twidth: 100% !important;\n\tborder-collapse: collapse !important;\n\tmargin: 0 0 12px 0 !important;\n\tfont-size: 13px !important;\n\tline-height: 1.45 !important;\n}\n\nform table td {\n\tpadding: 6px 2px !important;\n\tborder-bottom: 1px solid #21252e !important;\n\tvertical-align: top !important;\n}\n\nform table td:first-child {\n\tcolor: #94a3b8 !important;\n\twidth: 44% !important;\n\tfont-weight: 400 !important;\n}\n\nform table td:last-child {\n\tcolor: #f8fafc !important;\n\tfont-weight: 600 !important;\n\ttext-align: right !important;\n}\n\nform blockquote {\n\tmargin: 10px 0 12px 0 !important;\n\tpadding: 10px 12px !important;\n\tborder-radius: 8px !important;\n\tfont-size: 12.5px !important;\n\tline-height: 1.45 !important;\n\tbackground: rgba(34, 197, 94, 0.12) !important;\n\tborder: 1px solid rgba(34, 197, 94, 0.25) !important;\n\tborder-left: 3px solid #22c55e !important;\n\tcolor: #86efac !important;\n}\n\nform blockquote.warn {\n\tbackground: rgba(245, 158, 11, 0.12) !important;\n\tborder-color: rgba(245, 158, 11, 0.25) !important;\n\tborder-left-color: #f59e0b !important;\n\tcolor: #fcd34d !important;\n}\n\nform blockquote.err {\n\tbackground: rgba(239, 68, 68, 0.12) !important;\n\tborder-color: rgba(239, 68, 68, 0.25) !important;\n\tborder-left-color: #ef4444 !important;\n\tcolor: #fca5a5 !important;\n}\n\nform p {\n\tmargin: 8px 0 4px 0 !important;\n\tfont-size: 12.5px !important;\n\tline-height: 1.4 !important;\n\tcolor: #cbd5e1 !important;\n}\n\nform ul {\n\tmargin: 4px 0 10px 0 !important;\n\tpadding-left: 18px !important;\n\tfont-size: 12.5px !important;\n\tline-height: 1.55 !important;\n\tcolor: #94a3b8 !important;\n}\n\nform ul b,\nform ul strong {\n\tcolor: #f8fafc !important;\n}"
+        }
+      },
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.5,
+      "position": [
+        3056,
+        624
+      ],
+      "id": "b3eeabc4-b4f0-4be6-99b6-e9a134647d2a",
+      "name": "Form1",
+      "webhookId": "c4b602fd-9e48-4bfc-a41d-2721a3b593ad"
+    },
+    {
+      "parameters": {
+        "formFields": {
+          "values": [
+            {
+              "fieldType": "html",
+              "html": "{{ $json.room_info_html }}"
+            }
+          ]
+        },
+        "options": {
+          "buttonLabel": "Vissza a kezdőoldalra",
+          "customCss": ":root {\n\t--font-family: 'Inter', 'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;\n\t--font-weight-normal: 400;\n\t--font-weight-bold: 600;\n\n\t--font-size-body: 13px;\n\t--font-size-label: 12.5px;\n\t--font-size-input: 13.5px;\n\t--font-size-header: 20px;\n\t--font-size-paragraph: 13px;\n\t--font-size-error: 11.5px;\n\t--font-size-subheader: 13px;\n\n\t--color-background: #0d0f13;\n\t--color-card-bg: #161920;\n\t--color-card-border: #252932;\n\t--color-card-shadow: rgba(0, 0, 0, 0.45);\n\n\t--color-header: #ffffff;\n\t--color-header-subtext: #94a3b8;\n\t--color-label: #cbd5e1;\n\n\t--color-input-border: #282d38;\n\t--color-input-text: #f8fafc;\n\t--color-focus-border: #22c55e;\n\n\t--color-submit-btn-bg: #16a34a;\n\t--color-submit-btn-text: #ffffff;\n\n\t--color-error: #f87171;\n\t--color-required: #f87171;\n\t--color-link: #e2e8f0;\n\t--color-html-text: #e2e8f0;\n\t--color-html-link: #ffffff;\n\t--color-clear-button-bg: #334155;\n\n\t--border-radius-card: 14px;\n\t--card-border-radius: 14px;\n\t--border-radius-input: 8px;\n\t--border-radius-clear-btn: 50%;\n\n\t--container-width: 440px;\n\t--padding-container-top: 16px;\n\t--padding-card: 22px;\n\t--card-padding: 22px;\n\t--margin-bottom-card: 10px;\n\t--card-margin-bottom: 10px;\n\t--padding-form-input: 8px;\n\t--submit-btn-height: 40px;\n\t--checkbox-size: 16px;\n\n\t--box-shadow-card: 0 12px 32px var(--color-card-shadow);\n\t--opacity-placeholder: 0.45;\n}\n\n\n.form-header,\nh1 {\n\ttext-align: left !important;\n\tmargin: 0 0 14px 0 !important;\n\tletter-spacing: -0.02em;\n}\n\n.form-group,\n.input-wrapper,\n.inputs-wrapper > div {\n\tmargin-top: 0 !important;\n\tmargin-bottom: 10px !important;\n\tpadding: 0 !important;\n}\n\n.error-hidden,\n.error-message,\np[class*=\"error\"],\nspan[class*=\"error\"] {\n\tmargin: 4px 0 0 0 !important;\n\tpadding: 0 !important;\n\tmin-height: 0 !important;\n\tline-height: 1.25 !important;\n\tcolor: #f87171 !important;\n\tfont-size: 12px !important;\n}\n\nlabel,\n.form-label {\n\tdisplay: block !important;\n\tmargin: 0 0 4px 0 !important;\n\tfont-weight: 500 !important;\n\tcolor: #cbd5e1 !important;\n\tline-height: 1.3 !important;\n}\n\n/* Egységes input és select méretezés */\ninput[type=\"text\"],\ninput[type=\"email\"],\ninput[type=\"number\"],\ninput[type=\"date\"],\nselect {\n\tbox-sizing: border-box !important;\n\twidth: 100% !important;\n\theight: 38px !important;\n\tpadding: 0 12px !important;\n\tmargin: 0 !important;\n\tbackground-color: #111318 !important;\n\tcolor: #f8fafc !important;\n\tborder: 1px solid #282d38 !important;\n\tborder-radius: 8px !important;\n\tfont-size: 13.5px !important;\n\tline-height: 36px !important;\n\tcolor-scheme: dark;\n}\n\nselect {\n\tappearance: none !important;\n\t-webkit-appearance: none !important;\n\t-moz-appearance: none !important;\n\tpadding-right: 36px !important;\n\tbackground-image: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E\") !important;\n\tbackground-repeat: no-repeat !important;\n\tbackground-position: right 12px center !important;\n\tbackground-size: 16px 16px !important;\n}\n\ntextarea {\n\tbox-sizing: border-box !important;\n\twidth: 100% !important;\n\tmin-height: 54px !important;\n\theight: 54px !important;\n\tpadding: 8px 12px !important;\n\tmargin: 0 !important;\n\tbackground-color: #111318 !important;\n\tcolor: #f8fafc !important;\n\tborder: 1px solid #282d38 !important;\n\tborder-radius: 8px !important;\n\tfont-size: 13.5px !important;\n\tline-height: 1.4 !important;\n\tcolor-scheme: dark;\n}\n\ninput:focus,\nselect:focus,\ntextarea:focus {\n\tborder-color: #22c55e !important;\n\toutline: none !important;\n}\n\nbutton[type=\"submit\"],\n.submit-btn {\n\tmargin-top: 8px !important;\n\theight: 40px !important;\n\tbackground-color: #16a34a !important;\n\tcolor: #ffffff !important;\n\tfont-weight: 600 !important;\n\tfont-size: 14px !important;\n\tborder-radius: 8px !important;\n\tborder: none !important;\n\ttransition: background-color 0.15s ease;\n}\n\nbutton[type=\"submit\"]:hover,\n.submit-btn:hover {\n\tbackground-color: #15803d !important;\n\topacity: 1 !important;\n}\n\nform h3 {\n\tmargin: 0 0 10px 0 !important;\n\tpadding-bottom: 8px !important;\n\tborder-bottom: 1px solid #252932 !important;\n\tfont-size: 16px !important;\n\tfont-weight: 600 !important;\n\tcolor: #ffffff !important;\n\tline-height: 1.3 !important;\n}\n\nform table {\n\twidth: 100% !important;\n\tborder-collapse: collapse !important;\n\tmargin: 0 0 12px 0 !important;\n\tfont-size: 13px !important;\n\tline-height: 1.45 !important;\n}\n\nform table td {\n\tpadding: 6px 2px !important;\n\tborder-bottom: 1px solid #21252e !important;\n\tvertical-align: top !important;\n}\n\nform table td:first-child {\n\tcolor: #94a3b8 !important;\n\twidth: 44% !important;\n\tfont-weight: 400 !important;\n}\n\nform table td:last-child {\n\tcolor: #f8fafc !important;\n\tfont-weight: 600 !important;\n\ttext-align: right !important;\n}\n\nform blockquote {\n\tmargin: 10px 0 12px 0 !important;\n\tpadding: 10px 12px !important;\n\tborder-radius: 8px !important;\n\tfont-size: 12.5px !important;\n\tline-height: 1.45 !important;\n\tbackground: rgba(34, 197, 94, 0.12) !important;\n\tborder: 1px solid rgba(34, 197, 94, 0.25) !important;\n\tborder-left: 3px solid #22c55e !important;\n\tcolor: #86efac !important;\n}\n\nform blockquote.warn {\n\tbackground: rgba(245, 158, 11, 0.12) !important;\n\tborder-color: rgba(245, 158, 11, 0.25) !important;\n\tborder-left-color: #f59e0b !important;\n\tcolor: #fcd34d !important;\n}\n\nform blockquote.err {\n\tbackground: rgba(239, 68, 68, 0.12) !important;\n\tborder-color: rgba(239, 68, 68, 0.25) !important;\n\tborder-left-color: #ef4444 !important;\n\tcolor: #fca5a5 !important;\n}\n\nform p {\n\tmargin: 8px 0 4px 0 !important;\n\tfont-size: 12.5px !important;\n\tline-height: 1.4 !important;\n\tcolor: #cbd5e1 !important;\n}\n\nform ul {\n\tmargin: 4px 0 10px 0 !important;\n\tpadding-left: 18px !important;\n\tfont-size: 12.5px !important;\n\tline-height: 1.55 !important;\n\tcolor: #94a3b8 !important;\n}\n\nform ul b,\nform ul strong {\n\tcolor: #f8fafc !important;\n}"
+        }
+      },
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.5,
+      "position": [
+        2880,
+        464
+      ],
+      "id": "b2682072-e4b8-4edd-ba9d-5219a7372387",
+      "name": "Form2",
+      "webhookId": "b465d383-3a65-462b-bfb9-813238fdc67b"
+    },
+    {
+      "parameters": {
+        "fromEmail": "=jamalvok@gmail.com",
+        "toEmail": "={{ $('n8n Form Trigger').item.json['E-mail cím'] }}",
+        "subject": "=Sikeres teremfoglalás - {{ $('Code in JavaScript').item.json.terem }} - {{ $('n8n Form Trigger').item.json['Kezdeti időpont'] }}",
+        "html": "=={{ $('Code in JavaScript').first().json.email_html }}",
+        "options": {
+          "appendAttribution": false,
+          "bccEmail": "=={{ $('Code in JavaScript').first().json.recipient_emails }}"
+        }
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        3728,
+        48
+      ],
+      "id": "437b38df-143f-4cb7-b9db-9b0bb84e1c93",
+      "name": "Send an Email",
+      "webhookId": "f375ecf3-d88c-4e8c-a0b1-7ea10a9c2abc",
+      "credentials": {
+        "smtp": {
+          "id": "hKBchFil6voCfAbc",
+          "name": "SMTP account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "4a15b84b-d49c-4c86-acfa-dd364bba4f15",
+              "leftValue": "={{ $('n8n Form: Választás').item.json['Résztvevők értesítése'][0] }}",
+              "rightValue": "Igen",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        3440,
+        80
+      ],
+      "id": "62a1eb82-f377-424a-999e-7b83107c2f57",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "limitWaitTime": "={{ false }}",
+        "options": {
+          "formTitle": "Sikeres teremfoglalás!",
+          "formDescription": "A résztvevők nem lettek kiértesítve korábban. \nAmennyiben ezt mégis szeretné, azt manuálisan kell pótolni!",
+          "buttonLabel": "Vissza a kezdőoldalra!",
+          "customCss": ":root {\n\t--font-family: 'Inter', 'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;\n\t--font-weight-normal: 400;\n\t--font-weight-bold: 600;\n\n\t--font-size-body: 13px;\n\t--font-size-label: 12.5px;\n\t--font-size-input: 13.5px;\n\t--font-size-header: 20px;\n\t--font-size-paragraph: 13px;\n\t--font-size-error: 11.5px;\n\t--font-size-subheader: 13px;\n\n\t--color-background: #0d0f13;\n\t--color-card-bg: #161920;\n\t--color-card-border: #252932;\n\t--color-card-shadow: rgba(0, 0, 0, 0.45);\n\n\t--color-header: #ffffff;\n\t--color-header-subtext: #94a3b8;\n\t--color-label: #cbd5e1;\n\n\t--color-input-border: #282d38;\n\t--color-input-text: #f8fafc;\n\t--color-focus-border: #22c55e;\n\n\t/* Zöld főgomb fehér szöveggel */\n\t--color-submit-btn-bg: #16a34a;\n\t--color-submit-btn-text: #ffffff;\n\n\t--color-error: #f87171;\n\t--color-required: #f87171;\n\t--color-link: #e2e8f0;\n\t--color-html-text: #e2e8f0;\n\t--color-html-link: #ffffff;\n\t--color-clear-button-bg: #334155;\n\n\t/* Lekerekítések */\n\t--border-radius-card: 14px;\n\t--card-border-radius: 14px;\n\t--border-radius-input: 8px;\n\t--border-radius-clear-btn: 50%;\n\n\t/* Kompakt méretek és térközök */\n\t--container-width: 440px;\n\t--padding-container-top: 16px;\n\t--padding-card: 22px;\n\t--card-padding: 22px;\n\t--margin-bottom-card: 10px;\n\t--card-margin-bottom: 10px;\n\t--padding-form-input: 8px;\n\t--submit-btn-height: 40px;\n\t--checkbox-size: 16px;\n\n\t--box-shadow-card: 0 12px 32px var(--color-card-shadow);\n\t--opacity-placeholder: 0.45;\n}\n\n\n.form-header,\nh1 {\n\ttext-align: left !important;\n\tmargin: 0 0 14px 0 !important;\n\tletter-spacing: -0.02em;\n}\n\n.form-group,\n.input-wrapper,\n.inputs-wrapper > div {\n\tmargin-top: 0 !important;\n\tmargin-bottom: 10px !important;\n\tpadding: 0 !important;\n}\n\n.error-hidden,\n.error-message,\np[class*=\"error\"],\nspan[class*=\"error\"] {\n\tmargin: 4px 0 0 0 !important;\n\tpadding: 0 !important;\n\tmin-height: 0 !important;\n\tline-height: 1.25 !important;\n\tcolor: #f87171 !important;\n\tfont-size: 12px !important;\n}\n\nlabel,\n.form-label {\n\tdisplay: block !important;\n\tmargin: 0 0 4px 0 !important;\n\tfont-weight: 500 !important;\n\tcolor: #cbd5e1 !important;\n\tline-height: 1.3 !important;\n}\n\n/* Egységes input és select méretezés */\ninput[type=\"text\"],\ninput[type=\"email\"],\ninput[type=\"number\"],\ninput[type=\"date\"],\nselect {\n\tbox-sizing: border-box !important;\n\twidth: 100% !important;\n\theight: 38px !important;\n\tpadding: 0 12px !important;\n\tmargin: 0 !important;\n\tbackground-color: #111318 !important;\n\tcolor: #f8fafc !important;\n\tborder: 1px solid #282d38 !important;\n\tborder-radius: 8px !important;\n\tfont-size: 13.5px !important;\n\tline-height: 36px !important;\n\tcolor-scheme: dark;\n}\n\nselect {\n\tappearance: none !important;\n\t-webkit-appearance: none !important;\n\t-moz-appearance: none !important;\n\tpadding-right: 36px !important;\n\tbackground-image: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E\") !important;\n\tbackground-repeat: no-repeat !important;\n\tbackground-position: right 12px center !important;\n\tbackground-size: 16px 16px !important;\n}\n\ntextarea {\n\tbox-sizing: border-box !important;\n\twidth: 100% !important;\n\tmin-height: 54px !important;\n\theight: 54px !important;\n\tpadding: 8px 12px !important;\n\tmargin: 0 !important;\n\tbackground-color: #111318 !important;\n\tcolor: #f8fafc !important;\n\tborder: 1px solid #282d38 !important;\n\tborder-radius: 8px !important;\n\tfont-size: 13.5px !important;\n\tline-height: 1.4 !important;\n\tcolor-scheme: dark;\n}\n\ninput:focus,\nselect:focus,\ntextarea:focus {\n\tborder-color: #22c55e !important;\n\toutline: none !important;\n}\n\nbutton[type=\"submit\"],\n.submit-btn {\n\tmargin-top: 8px !important;\n\theight: 40px !important;\n\tbackground-color: #16a34a !important;\n\tcolor: #ffffff !important;\n\tfont-weight: 600 !important;\n\tfont-size: 14px !important;\n\tborder-radius: 8px !important;\n\tborder: none !important;\n\ttransition: background-color 0.15s ease;\n}\n\nbutton[type=\"submit\"]:hover,\n.submit-btn:hover {\n\tbackground-color: #15803d !important;\n\topacity: 1 !important;\n}\n\nform h3 {\n\tmargin: 0 0 10px 0 !important;\n\tpadding-bottom: 8px !important;\n\tborder-bottom: 1px solid #252932 !important;\n\tfont-size: 16px !important;\n\tfont-weight: 600 !important;\n\tcolor: #ffffff !important;\n\tline-height: 1.3 !important;\n}\n\nform table {\n\twidth: 100% !important;\n\tborder-collapse: collapse !important;\n\tmargin: 0 0 12px 0 !important;\n\tfont-size: 13px !important;\n\tline-height: 1.45 !important;\n}\n\nform table td {\n\tpadding: 6px 2px !important;\n\tborder-bottom: 1px solid #21252e !important;\n\tvertical-align: top !important;\n}\n\nform table td:first-child {\n\tcolor: #94a3b8 !important;\n\twidth: 44% !important;\n\tfont-weight: 400 !important;\n}\n\nform table td:last-child {\n\tcolor: #f8fafc !important;\n\tfont-weight: 600 !important;\n\ttext-align: right !important;\n}\n\nform blockquote {\n\tmargin: 10px 0 12px 0 !important;\n\tpadding: 10px 12px !important;\n\tborder-radius: 8px !important;\n\tfont-size: 12.5px !important;\n\tline-height: 1.45 !important;\n\tbackground: rgba(34, 197, 94, 0.12) !important;\n\tborder: 1px solid rgba(34, 197, 94, 0.25) !important;\n\tborder-left: 3px solid #22c55e !important;\n\tcolor: #86efac !important;\n}\n\nform blockquote.warn {\n\tbackground: rgba(245, 158, 11, 0.12) !important;\n\tborder-color: rgba(245, 158, 11, 0.25) !important;\n\tborder-left-color: #f59e0b !important;\n\tcolor: #fcd34d !important;\n}\n\nform blockquote.err {\n\tbackground: rgba(239, 68, 68, 0.12) !important;\n\tborder-color: rgba(239, 68, 68, 0.25) !important;\n\tborder-left-color: #ef4444 !important;\n\tcolor: #fca5a5 !important;\n}\n\nform p {\n\tmargin: 8px 0 4px 0 !important;\n\tfont-size: 12.5px !important;\n\tline-height: 1.4 !important;\n\tcolor: #cbd5e1 !important;\n}\n\nform ul {\n\tmargin: 4px 0 10px 0 !important;\n\tpadding-left: 18px !important;\n\tfont-size: 12.5px !important;\n\tline-height: 1.55 !important;\n\tcolor: #94a3b8 !important;\n}\n\nform ul b,\nform ul strong {\n\tcolor: #f8fafc !important;\n}"
+        }
+      },
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.5,
+      "position": [
+        3968,
+        256
+      ],
+      "id": "5fafe4a3-10a8-4ff9-af73-16e54e24cd87",
+      "name": "Form3",
+      "webhookId": "eaa611c9-3234-4769-a8ee-72c00665592a"
+    },
+    {
+      "parameters": {
+        "jsCode": "const termekItems = $items(\"Postgres: Szabad termek\");\nconst naptarValaszok = $items(\"HTTP: DaviCAL lekérdezés\");\nconst trigger = $(\"n8n Form Trigger\").first().json;\n\nconst igenyeltLetszam = parseInt(trigger[\"Létszám\"] || 0, 10);\nconst kezdesStr = (trigger[\"Kezdeti időpont\"] || \"\").trim();\nconst tartam = parseInt(trigger[\"Időtartam (percben)\"] || 15, 10);\n\nconst foglalasTipusa = trigger[\"Foglalás típusa\"] || \"Egyszeri foglalás\";\nconst kezdoDatumStr = (trigger[\"Foglalás dátuma\"] || \"\").split('T')[0].trim();\nconst vegDatumRaw = (trigger[\"Utolsó nap dátuma\"] || \"\").split('T')[0].trim();\nconst megjegyzes = (trigger[\"Megjegyzés a foglaláshoz\"] || \"\").trim();\n\nconst makeError = (title, message) => [{\n  json: {\n    room_info_html: `<blockquote class=\"err\"><strong>× ${title}</strong><br>${message}</blockquote>`,\n    email_body: \"\",\n    email_html: \"\",\n    path: \"admin/n8n\",\n    legjobb_terem: \"Hibás bemenet\",\n    terem_opciok_tomb: [],\n    szabad_termek_json: \"[]\",\n    uj_tartam: tartam,\n    szabad_e: false,\n    resztvevok_lista: \"\",\n    rrule: \"\",\n    megjegyzes: megjegyzes,\n    veg_datum: \"\"\n  }\n}];\n\nconst rawLetszam = Number(trigger[\"Létszám\"]);\nif (!Number.isInteger(rawLetszam) || rawLetszam < 1) {\n  return makeError(\n    \"Érvénytelen létszám\",\n    `A megadott létszám (<b>${trigger[\"Létszám\"] ?? \"üres\"}</b>) érvénytelen. Legalább <b>1 főt</b> kell megadni.`\n  );\n}\n\nconst dateRegex = /^\\d{4}-\\d{2}-\\d{2}$/;\nconst currentYear = new Date().getFullYear();\n\nif (!dateRegex.test(kezdoDatumStr)) {\n  return makeError(\"Hibás dátumformátum\", `A megadott foglalási dátum (<b>${kezdoDatumStr || \"üres\"}</b>) érvénytelen.`);\n}\nconst startYear = Number(kezdoDatumStr.split('-')[0]);\nif (startYear < currentYear || startYear > currentYear + 2) {\n  return makeError(\"Érvénytelen évszám\", `A foglalás éve (<b>${startYear}</b>) nem megfelelő. Kérjük, ${currentYear} és ${currentYear + 2} közötti dátumot adjon meg.`);\n}\n\nif (foglalasTipusa !== \"Egyszeri foglalás\" && vegDatumRaw) {\n  if (!dateRegex.test(vegDatumRaw)) {\n    return makeError(\"Hibás záródátum\", `A megadott utolsó nap dátuma (<b>${vegDatumRaw}</b>) érvénytelen formátumú.`);\n  }\n  const endYear = Number(vegDatumRaw.split('-')[0]);\n  if (endYear < currentYear || endYear > currentYear + 2) {\n    return makeError(\"Érvénytelen záróévszám\", `Az utolsó nap éve (<b>${endYear}</b>) nem megfelelő. Kérjük, ${currentYear} és ${currentYear + 2} közötti dátumot adjon meg.`);\n  }\n  if (new Date(vegDatumRaw) < new Date(kezdoDatumStr)) {\n    return makeError(\"Hibás időtartomány\", `Az utolsó nap dátuma (<b>${vegDatumRaw}</b>) nem lehet korábbi, mint a foglalás kezdő dátuma (<b>${kezdoDatumStr}</b>).`);\n  }\n}\n\nconst idoRegex = /^([01]\\d|2[0-3]):([0-5]\\d)$/;\nif (!idoRegex.test(kezdesStr)) {\n  return makeError(\"Hibás időformátum\", `A megadott kezdési időpont (<b>${kezdesStr || \"üres\"}</b>) érvénytelen. Kérjük, használja az <b>ÓÓ:PP</b> formátumot (például: 10:30).`);\n}\n\nconst parts = new Intl.DateTimeFormat('en-US', {\n  timeZone: 'Europe/Budapest',\n  year: 'numeric',\n  month: '2-digit',\n  day: '2-digit',\n  hour: '2-digit',\n  minute: '2-digit',\n  hourCycle: 'h23'\n}).formatToParts(new Date());\n\nconst getPart = (type) => Number(parts.find(p => p.type === type).value);\nconst nowBpMs = Date.UTC(\n  getPart('year'),\n  getPart('month') - 1,\n  getPart('day'),\n  getPart('hour'),\n  getPart('minute')\n);\n\nconst [ev, ho, nap] = kezdoDatumStr.split('-').map(Number);\nconst [ora, perc] = kezdesStr.split(':').map(Number);\nconst foglalasMs = Date.UTC(ev, ho - 1, nap, ora, perc);\n\nif (foglalasMs < nowBpMs) {\n  return makeError(\n    \"Múltbeli időpont\",\n    `A megadott időpont (<b>${kezdoDatumStr} ${kezdesStr}</b>) már elmúlt. Kérjük, jövőbeli dátumot és időpontot adjon meg.`\n  );\n}\n\nconst toMin = (t) => {\n  const [h, m] = t.split(':').map(Number);\n  return h * 60 + m;\n};\n\nconst formatMin = (m) => {\n  const hh = Math.floor(m / 60).toString().padStart(2, '0');\n  const mm = (m % 60).toString().padStart(2, '0');\n  return `${hh}:${mm}`;\n};\n\nconst foglaltEleje = toMin(kezdesStr);\nconst foglaltVege = foglaltEleje + tartam;\n\nlet alkalmasTermek = [];\n\nfor (let i = 0; i < termekItems.length; i++) {\n  const t = termekItems[i].json;\n  const tNev = t.name;\n  if (!tNev) continue;\n\n  let utkozesVan = false;\n  let roviditettTartam = tartam;\n  let legkorabbiKovetkezo = null;\n  const figyelmeztetesekSet = new Set();\n\n  naptarValaszok.forEach(v => {\n    const rawData = String(v.json.data || \"\");\n    const events = rawData.split('BEGIN:VEVENT');\n    events.shift();\n\n    events.forEach(e => {\n      const locMatch = e.match(/LOCATION:(.*)/);\n      const locInEvent = locMatch ? locMatch[1].trim() : \"\";\n\n      if (locInEvent === tNev || locInEvent === \"\") {\n        const sM = e.match(/DTSTART[^:]*:(\\d{8}T\\d{6}Z?)/);\n        const eM = e.match(/DTEND[^:]*:(\\d{8}T\\d{6}Z?)/);\n\n        if (sM && eM) {\n          const s = `${sM[1].substring(9, 11)}:${sM[1].substring(11, 13)}`;\n          const eT = `${eM[1].substring(9, 11)}:${eM[1].substring(11, 13)}`;\n          const start = toMin(s);\n          const end = toMin(eT);\n\n          const overlap = Math.max(0, Math.min(foglaltVege, end) - Math.max(foglaltEleje, start));\n\n          if (overlap > 0) {\n            if (start <= foglaltEleje && end > foglaltEleje) {\n              utkozesVan = true;\n            } else if (start > foglaltEleje && start < foglaltVege) {\n              const tempRovidit = start - foglaltEleje;\n              if (tempRovidit < roviditettTartam) {\n                roviditettTartam = tempRovidit;\n                legkorabbiKovetkezo = formatMin(start);\n              }\n            }\n          }\n\n          if (end === foglaltEleje) {\n            figyelmeztetesekSet.add(`Az előző foglalás (${s}–${eT}) közvetlenül a kezdés előtt ér véget, néhány perc csúszás előfordulhat.`);\n          }\n\n          if (start === foglaltVege && roviditettTartam === tartam) {\n            figyelmeztetesekSet.add(`Kérjük a terem pontos elhagyását, mert ${s}-től újabb foglalás kezdődik.`);\n          }\n        }\n      }\n    });\n  });\n\n  if (roviditettTartam < tartam && legkorabbiKovetkezo) {\n    figyelmeztetesekSet.add(`A terem csak <b>${roviditettTartam} percig</b> szabad (${legkorabbiKovetkezo}-ig), mert utána újabb foglalás kezdődik.`);\n  }\n\n  if (!utkozesVan && roviditettTartam >= 15) {\n    alkalmasTermek.push({\n      name: tNev,\n      capacity: parseInt(t.capacity, 10),\n      figyelmeztetesek: Array.from(figyelmeztetesekSet),\n      ujTartam: roviditettTartam,\n      diff: parseInt(t.capacity, 10) - igenyeltLetszam\n    });\n  }\n}\n\nalkalmasTermek.sort((a, b) => {\n  const aTeljes = a.ujTartam === tartam ? 0 : 1;\n  const bTeljes = b.ujTartam === tartam ? 0 : 1;\n  if (aTeljes !== bTeljes) return aTeljes - bTeljes;\n  if (a.diff !== b.diff) return a.diff - b.diff;\n  return b.ujTartam - a.ujTartam;\n});\n\nconst topHaromTermek = alkalmasTermek.slice(0, 3);\nconst legjobb = topHaromTermek[0];\nconst alternativak = topHaromTermek.slice(1, 3);\n\nconst szabadTermekLista = topHaromTermek.map(t => ({\n  name: t.name,\n  capacity: t.capacity,\n  ujTartam: t.ujTartam,\n  figyelmeztetesek: t.figyelmeztetesek,\n  label: t.ujTartam !== tartam\n    ? `${t.name} (max. ${t.capacity} fő – ${t.ujTartam} percig szabad)`\n    : `${t.name} (max. ${t.capacity} fő)`\n}));\n\nconst teremOpciokTomb = szabadTermekLista.map(t => t.label);\n\nlet rruleString = \"\";\nlet megjelenitettVegDatum = vegDatumRaw;\n\nif (foglalasTipusa !== \"Egyszeri foglalás\") {\n  let targetVegDatumStr = vegDatumRaw;\n\n  if (!vegDatumRaw || vegDatumRaw === kezdoDatumStr) {\n    const dParts = kezdoDatumStr.split('-').map(Number);\n    const egyEvMulva = new Date(dParts[0] + 1, dParts[1] - 1, dParts[2]);\n    const y = egyEvMulva.getFullYear();\n    const m = String(egyEvMulva.getMonth() + 1).padStart(2, '0');\n    const d = String(egyEvMulva.getDate()).padStart(2, '0');\n    targetVegDatumStr = `${y}-${m}-${d}`;\n  }\n\n  megjelenitettVegDatum = targetVegDatumStr;\n  const untilFormatted = targetVegDatumStr.replace(/-/g, '') + \"T235959Z\";\n\n  let freq = \"WEEKLY\";\n  if (foglalasTipusa === \"Naponta ismétlődő\") freq = \"DAILY\";\n  else if (foglalasTipusa === \"Hetente ismétlődő\") freq = \"WEEKLY\";\n  else if (foglalasTipusa === \"Havonta ismétlődő\") freq = \"MONTHLY\";\n\n  rruleString = `\\nRRULE:FREQ=${freq};UNTIL=${untilFormatted}`;\n}\n\nlet html = \"\";\nlet emailSzoveg = \"\";\nlet emailHtml = \"\";\n\nif (legjobb) {\n  const vanFigyelmeztetes = legjobb.figyelmeztetesek.length > 0;\n  const figyHtml = legjobb.figyelmeztetesek.map(f => `<br>• ${f}`).join('');\n\n  const tartamSzoveg = legjobb.ujTartam !== tartam\n    ? `${legjobb.ujTartam} perc (eredeti: ${tartam} perc)`\n    : `${tartam} perc`;\n\n  const statusHeader = vanFigyelmeztetes\n    ? \"! Foglalható módosítással / figyelmeztetéssel\"\n    : \"✓ A megadott időpont zavartalanul foglalható\";\n\n  const altHtml = alternativak.length > 0\n    ? `<p><b>További szabad alternatívák:</b></p>\n       <ul>\n         ${alternativak.map((a, idx) => `<li><b>${idx + 2}. opció:</b> ${a.name} (max. ${a.capacity} fő, ${a.ujTartam} perc)</li>`).join('')}\n       </ul>`\n    : `<p><i>Ebben az idősávban nincs további szabad alternatív terem.</i></p>`;\n\n  html = `\n<h3>Ajánlott helyszín: ${legjobb.name}</h3>\n<table>\n  <tr><td>Dátum:</td><td>${kezdoDatumStr}</td></tr>\n  <tr><td>Időpont és időtartam:</td><td>${kezdesStr} (${tartamSzoveg})</td></tr>\n  <tr><td>Terem kapacitása:</td><td>max. ${legjobb.capacity} fő (igényelt: ${igenyeltLetszam} fő)</td></tr>\n  ${foglalasTipusa !== \"Egyszeri foglalás\" ? `<tr><td>Ismétlődés:</td><td>${foglalasTipusa} (${megjelenitettVegDatum}-ig)</td></tr>` : ''}\n</table>\n<blockquote class=\"${vanFigyelmeztetes ? 'warn' : ''}\">\n  <strong>${statusHeader}</strong>${figyHtml}\n</blockquote>\n${altHtml}`;\n} else {\n  html = `\n<blockquote class=\"err\">\n  <strong>× Nincs szabad terem</strong><br>\n  A megadott időpontban (<b>${kezdoDatumStr} ${kezdesStr}</b>) minden alkalmas terem foglalt, vagy nincs a megadott létszámnak (<b>${igenyeltLetszam} fő</b>) megfelelő helyiség.\n</blockquote>`;\n}\n\nreturn [{\n  json: {\n    room_info_html: html,\n    email_body: emailSzoveg,\n    email_html: emailHtml,\n    path: \"admin/n8n\",\n    legjobb_terem: legjobb ? legjobb.name : \"Nincs szabad terem\",\n    terem_opciok_tomb: teremOpciokTomb,\n    szabad_termek_json: JSON.stringify(szabadTermekLista),\n    uj_tartam: legjobb ? legjobb.ujTartam : tartam,\n    szabad_e: !!legjobb,\n    resztvevok_lista: \"\",\n    rrule: rruleString,\n    megjegyzes: megjegyzes,\n    veg_datum: megjelenitettVegDatum\n  }\n}];"
+      },
+      "id": "72dd7512-fb5f-478f-81ee-6f059790c96e",
+      "name": "Logic: Ütközésvizsgálat és időtartam-optimalizálás",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2672,
+        96
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": false,
+      "retryOnFail": false,
+      "notesInFlow": false
+    },
+    {
+      "parameters": {
+        "fromEmail": "=jamalvok@gmail.com",
+        "toEmail": "={{ $('n8n Form Trigger').item.json['E-mail cím'] }}",
+        "subject": "=Sikeres teremfoglalás - {{ $('Code in JavaScript').item.json.terem }} - {{ $('n8n Form Trigger').item.json['Kezdeti időpont'] }}",
+        "html": "=={{ $('Code in JavaScript').first().json.email_html }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        3680,
+        336
+      ],
+      "id": "6f6b82df-7c17-41c7-983c-c450708cfe6e",
+      "name": "Send an Email1",
+      "webhookId": "f375ecf3-d88c-4e8c-a0b1-7ea10a9c2abc",
+      "credentials": {
+        "smtp": {
+          "id": "hKBchFil6voCfAbc",
+          "name": "SMTP account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "respondWith": "redirect",
+        "redirectUrl": "https://sandorferencpr.hu:5678/form/e34fad5b-594b-456a-81f6-2659472ac710",
+        "limitWaitTime": true,
+        "resumeAmount": 2,
+        "resumeUnit": "minutes",
+        "options": {
+          "customCss": ":root {\n\t--font-family: 'Inter', 'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;\n\t--font-weight-normal: 400;\n\t--font-weight-bold: 600;\n\n\t--font-size-body: 13px;\n\t--font-size-label: 12.5px;\n\t--font-size-input: 13.5px;\n\t--font-size-header: 20px;\n\t--font-size-paragraph: 13px;\n\t--font-size-error: 11.5px;\n\t--font-size-subheader: 13px;\n\n\t--color-background: #0d0f13;\n\t--color-card-bg: #161920;\n\t--color-card-border: #252932;\n\t--color-card-shadow: rgba(0, 0, 0, 0.45);\n\n\t--color-header: #ffffff;\n\t--color-header-subtext: #94a3b8;\n\t--color-label: #cbd5e1;\n\n\t--color-input-border: #282d38;\n\t--color-input-text: #f8fafc;\n\t--color-focus-border: #22c55e;\n\n\t/* Zöld főgomb fehér szöveggel */\n\t--color-submit-btn-bg: #16a34a;\n\t--color-submit-btn-text: #ffffff;\n\n\t--color-error: #f87171;\n\t--color-required: #f87171;\n\t--color-link: #e2e8f0;\n\t--color-html-text: #e2e8f0;\n\t--color-html-link: #ffffff;\n\t--color-clear-button-bg: #334155;\n\n\t/* Lekerekítések */\n\t--border-radius-card: 14px;\n\t--card-border-radius: 14px;\n\t--border-radius-input: 8px;\n\t--border-radius-clear-btn: 50%;\n\n\t/* Kompakt méretek és térközök */\n\t--container-width: 440px;\n\t--padding-container-top: 16px;\n\t--padding-card: 22px;\n\t--card-padding: 22px;\n\t--margin-bottom-card: 10px;\n\t--card-margin-bottom: 10px;\n\t--padding-form-input: 8px;\n\t--submit-btn-height: 40px;\n\t--checkbox-size: 16px;\n\n\t--box-shadow-card: 0 12px 32px var(--color-card-shadow);\n\t--opacity-placeholder: 0.45;\n}\n\n\n.form-header,\nh1 {\n\ttext-align: left !important;\n\tmargin: 0 0 14px 0 !important;\n\tletter-spacing: -0.02em;\n}\n\n.form-group,\n.input-wrapper,\n.inputs-wrapper > div {\n\tmargin-top: 0 !important;\n\tmargin-bottom: 10px !important;\n\tpadding: 0 !important;\n}\n\n.error-hidden,\n.error-message,\np[class*=\"error\"],\nspan[class*=\"error\"] {\n\tmargin: 4px 0 0 0 !important;\n\tpadding: 0 !important;\n\tmin-height: 0 !important;\n\tline-height: 1.25 !important;\n\tcolor: #f87171 !important;\n\tfont-size: 12px !important;\n}\n\nlabel,\n.form-label {\n\tdisplay: block !important;\n\tmargin: 0 0 4px 0 !important;\n\tfont-weight: 500 !important;\n\tcolor: #cbd5e1 !important;\n\tline-height: 1.3 !important;\n}\n\n/* Egységes input és select méretezés */\ninput[type=\"text\"],\ninput[type=\"email\"],\ninput[type=\"number\"],\ninput[type=\"date\"],\nselect {\n\tbox-sizing: border-box !important;\n\twidth: 100% !important;\n\theight: 38px !important;\n\tpadding: 0 12px !important;\n\tmargin: 0 !important;\n\tbackground-color: #111318 !important;\n\tcolor: #f8fafc !important;\n\tborder: 1px solid #282d38 !important;\n\tborder-radius: 8px !important;\n\tfont-size: 13.5px !important;\n\tline-height: 36px !important;\n\tcolor-scheme: dark;\n}\n\nselect {\n\tappearance: none !important;\n\t-webkit-appearance: none !important;\n\t-moz-appearance: none !important;\n\tpadding-right: 36px !important;\n\tbackground-image: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E\") !important;\n\tbackground-repeat: no-repeat !important;\n\tbackground-position: right 12px center !important;\n\tbackground-size: 16px 16px !important;\n}\n\ntextarea {\n\tbox-sizing: border-box !important;\n\twidth: 100% !important;\n\tmin-height: 54px !important;\n\theight: 54px !important;\n\tpadding: 8px 12px !important;\n\tmargin: 0 !important;\n\tbackground-color: #111318 !important;\n\tcolor: #f8fafc !important;\n\tborder: 1px solid #282d38 !important;\n\tborder-radius: 8px !important;\n\tfont-size: 13.5px !important;\n\tline-height: 1.4 !important;\n\tcolor-scheme: dark;\n}\n\ninput:focus,\nselect:focus,\ntextarea:focus {\n\tborder-color: #22c55e !important;\n\toutline: none !important;\n}\n\nbutton[type=\"submit\"],\n.submit-btn {\n\tmargin-top: 8px !important;\n\theight: 40px !important;\n\tbackground-color: #16a34a !important;\n\tcolor: #ffffff !important;\n\tfont-weight: 600 !important;\n\tfont-size: 14px !important;\n\tborder-radius: 8px !important;\n\tborder: none !important;\n\ttransition: background-color 0.15s ease;\n}\n\nbutton[type=\"submit\"]:hover,\n.submit-btn:hover {\n\tbackground-color: #15803d !important;\n\topacity: 1 !important;\n}\n\nform h3 {\n\tmargin: 0 0 10px 0 !important;\n\tpadding-bottom: 8px !important;\n\tborder-bottom: 1px solid #252932 !important;\n\tfont-size: 16px !important;\n\tfont-weight: 600 !important;\n\tcolor: #ffffff !important;\n\tline-height: 1.3 !important;\n}\n\nform table {\n\twidth: 100% !important;\n\tborder-collapse: collapse !important;\n\tmargin: 0 0 12px 0 !important;\n\tfont-size: 13px !important;\n\tline-height: 1.45 !important;\n}\n\nform table td {\n\tpadding: 6px 2px !important;\n\tborder-bottom: 1px solid #21252e !important;\n\tvertical-align: top !important;\n}\n\nform table td:first-child {\n\tcolor: #94a3b8 !important;\n\twidth: 44% !important;\n\tfont-weight: 400 !important;\n}\n\nform table td:last-child {\n\tcolor: #f8fafc !important;\n\tfont-weight: 600 !important;\n\ttext-align: right !important;\n}\n\nform blockquote {\n\tmargin: 10px 0 12px 0 !important;\n\tpadding: 10px 12px !important;\n\tborder-radius: 8px !important;\n\tfont-size: 12.5px !important;\n\tline-height: 1.45 !important;\n\tbackground: rgba(34, 197, 94, 0.12) !important;\n\tborder: 1px solid rgba(34, 197, 94, 0.25) !important;\n\tborder-left: 3px solid #22c55e !important;\n\tcolor: #86efac !important;\n}\n\nform blockquote.warn {\n\tbackground: rgba(245, 158, 11, 0.12) !important;\n\tborder-color: rgba(245, 158, 11, 0.25) !important;\n\tborder-left-color: #f59e0b !important;\n\tcolor: #fcd34d !important;\n}\n\nform blockquote.err {\n\tbackground: rgba(239, 68, 68, 0.12) !important;\n\tborder-color: rgba(239, 68, 68, 0.25) !important;\n\tborder-left-color: #ef4444 !important;\n\tcolor: #fca5a5 !important;\n}\n\nform p {\n\tmargin: 8px 0 4px 0 !important;\n\tfont-size: 12.5px !important;\n\tline-height: 1.4 !important;\n\tcolor: #cbd5e1 !important;\n}\n\nform ul {\n\tmargin: 4px 0 10px 0 !important;\n\tpadding-left: 18px !important;\n\tfont-size: 12.5px !important;\n\tline-height: 1.55 !important;\n\tcolor: #94a3b8 !important;\n}\n\nform ul b,\nform ul strong {\n\tcolor: #f8fafc !important;\n}"
+        }
+      },
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.5,
+      "position": [
+        4176,
+        256
+      ],
+      "id": "73fa8296-0312-40a9-8be1-4f6691339735",
+      "name": "Form4",
+      "webhookId": "dec875b3-3545-4c08-85a6-8cc413dd0cfe"
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "respondWith": "redirect",
+        "redirectUrl": "https://sandorferencpr.hu:5678/form/e34fad5b-594b-456a-81f6-2659472ac710",
+        "limitWaitTime": true,
+        "resumeAmount": 2,
+        "resumeUnit": "minutes",
+        "options": {
+          "customCss": ":root {\n\t--font-family: 'Inter', 'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;\n\t--font-weight-normal: 400;\n\t--font-weight-bold: 600;\n\n\t--font-size-body: 13px;\n\t--font-size-label: 12.5px;\n\t--font-size-input: 13.5px;\n\t--font-size-header: 20px;\n\t--font-size-paragraph: 13px;\n\t--font-size-error: 11.5px;\n\t--font-size-subheader: 13px;\n\n\t--color-background: #0d0f13;\n\t--color-card-bg: #161920;\n\t--color-card-border: #252932;\n\t--color-card-shadow: rgba(0, 0, 0, 0.45);\n\n\t--color-header: #ffffff;\n\t--color-header-subtext: #94a3b8;\n\t--color-label: #cbd5e1;\n\n\t--color-input-border: #282d38;\n\t--color-input-text: #f8fafc;\n\t--color-focus-border: #22c55e;\n\n\t/* Zöld főgomb fehér szöveggel */\n\t--color-submit-btn-bg: #16a34a;\n\t--color-submit-btn-text: #ffffff;\n\n\t--color-error: #f87171;\n\t--color-required: #f87171;\n\t--color-link: #e2e8f0;\n\t--color-html-text: #e2e8f0;\n\t--color-html-link: #ffffff;\n\t--color-clear-button-bg: #334155;\n\n\t/* Lekerekítések */\n\t--border-radius-card: 14px;\n\t--card-border-radius: 14px;\n\t--border-radius-input: 8px;\n\t--border-radius-clear-btn: 50%;\n\n\t/* Kompakt méretek és térközök */\n\t--container-width: 440px;\n\t--padding-container-top: 16px;\n\t--padding-card: 22px;\n\t--card-padding: 22px;\n\t--margin-bottom-card: 10px;\n\t--card-margin-bottom: 10px;\n\t--padding-form-input: 8px;\n\t--submit-btn-height: 40px;\n\t--checkbox-size: 16px;\n\n\t--box-shadow-card: 0 12px 32px var(--color-card-shadow);\n\t--opacity-placeholder: 0.45;\n}\n\n\n.form-header,\nh1 {\n\ttext-align: left !important;\n\tmargin: 0 0 14px 0 !important;\n\tletter-spacing: -0.02em;\n}\n\n.form-group,\n.input-wrapper,\n.inputs-wrapper > div {\n\tmargin-top: 0 !important;\n\tmargin-bottom: 10px !important;\n\tpadding: 0 !important;\n}\n\n.error-hidden,\n.error-message,\np[class*=\"error\"],\nspan[class*=\"error\"] {\n\tmargin: 4px 0 0 0 !important;\n\tpadding: 0 !important;\n\tmin-height: 0 !important;\n\tline-height: 1.25 !important;\n\tcolor: #f87171 !important;\n\tfont-size: 12px !important;\n}\n\nlabel,\n.form-label {\n\tdisplay: block !important;\n\tmargin: 0 0 4px 0 !important;\n\tfont-weight: 500 !important;\n\tcolor: #cbd5e1 !important;\n\tline-height: 1.3 !important;\n}\n\n/* Egységes input és select méretezés */\ninput[type=\"text\"],\ninput[type=\"email\"],\ninput[type=\"number\"],\ninput[type=\"date\"],\nselect {\n\tbox-sizing: border-box !important;\n\twidth: 100% !important;\n\theight: 38px !important;\n\tpadding: 0 12px !important;\n\tmargin: 0 !important;\n\tbackground-color: #111318 !important;\n\tcolor: #f8fafc !important;\n\tborder: 1px solid #282d38 !important;\n\tborder-radius: 8px !important;\n\tfont-size: 13.5px !important;\n\tline-height: 36px !important;\n\tcolor-scheme: dark;\n}\n\nselect {\n\tappearance: none !important;\n\t-webkit-appearance: none !important;\n\t-moz-appearance: none !important;\n\tpadding-right: 36px !important;\n\tbackground-image: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E\") !important;\n\tbackground-repeat: no-repeat !important;\n\tbackground-position: right 12px center !important;\n\tbackground-size: 16px 16px !important;\n}\n\ntextarea {\n\tbox-sizing: border-box !important;\n\twidth: 100% !important;\n\tmin-height: 54px !important;\n\theight: 54px !important;\n\tpadding: 8px 12px !important;\n\tmargin: 0 !important;\n\tbackground-color: #111318 !important;\n\tcolor: #f8fafc !important;\n\tborder: 1px solid #282d38 !important;\n\tborder-radius: 8px !important;\n\tfont-size: 13.5px !important;\n\tline-height: 1.4 !important;\n\tcolor-scheme: dark;\n}\n\ninput:focus,\nselect:focus,\ntextarea:focus {\n\tborder-color: #22c55e !important;\n\toutline: none !important;\n}\n\nbutton[type=\"submit\"],\n.submit-btn {\n\tmargin-top: 8px !important;\n\theight: 40px !important;\n\tbackground-color: #16a34a !important;\n\tcolor: #ffffff !important;\n\tfont-weight: 600 !important;\n\tfont-size: 14px !important;\n\tborder-radius: 8px !important;\n\tborder: none !important;\n\ttransition: background-color 0.15s ease;\n}\n\nbutton[type=\"submit\"]:hover,\n.submit-btn:hover {\n\tbackground-color: #15803d !important;\n\topacity: 1 !important;\n}\n\nform h3 {\n\tmargin: 0 0 10px 0 !important;\n\tpadding-bottom: 8px !important;\n\tborder-bottom: 1px solid #252932 !important;\n\tfont-size: 16px !important;\n\tfont-weight: 600 !important;\n\tcolor: #ffffff !important;\n\tline-height: 1.3 !important;\n}\n\nform table {\n\twidth: 100% !important;\n\tborder-collapse: collapse !important;\n\tmargin: 0 0 12px 0 !important;\n\tfont-size: 13px !important;\n\tline-height: 1.45 !important;\n}\n\nform table td {\n\tpadding: 6px 2px !important;\n\tborder-bottom: 1px solid #21252e !important;\n\tvertical-align: top !important;\n}\n\nform table td:first-child {\n\tcolor: #94a3b8 !important;\n\twidth: 44% !important;\n\tfont-weight: 400 !important;\n}\n\nform table td:last-child {\n\tcolor: #f8fafc !important;\n\tfont-weight: 600 !important;\n\ttext-align: right !important;\n}\n\nform blockquote {\n\tmargin: 10px 0 12px 0 !important;\n\tpadding: 10px 12px !important;\n\tborder-radius: 8px !important;\n\tfont-size: 12.5px !important;\n\tline-height: 1.45 !important;\n\tbackground: rgba(34, 197, 94, 0.12) !important;\n\tborder: 1px solid rgba(34, 197, 94, 0.25) !important;\n\tborder-left: 3px solid #22c55e !important;\n\tcolor: #86efac !important;\n}\n\nform blockquote.warn {\n\tbackground: rgba(245, 158, 11, 0.12) !important;\n\tborder-color: rgba(245, 158, 11, 0.25) !important;\n\tborder-left-color: #f59e0b !important;\n\tcolor: #fcd34d !important;\n}\n\nform blockquote.err {\n\tbackground: rgba(239, 68, 68, 0.12) !important;\n\tborder-color: rgba(239, 68, 68, 0.25) !important;\n\tborder-left-color: #ef4444 !important;\n\tcolor: #fca5a5 !important;\n}\n\nform p {\n\tmargin: 8px 0 4px 0 !important;\n\tfont-size: 12.5px !important;\n\tline-height: 1.4 !important;\n\tcolor: #cbd5e1 !important;\n}\n\nform ul {\n\tmargin: 4px 0 10px 0 !important;\n\tpadding-left: 18px !important;\n\tfont-size: 12.5px !important;\n\tline-height: 1.55 !important;\n\tcolor: #94a3b8 !important;\n}\n\nform ul b,\nform ul strong {\n\tcolor: #f8fafc !important;\n}"
+        }
+      },
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.5,
+      "position": [
+        4176,
+        96
+      ],
+      "id": "bb62a803-0283-4780-8929-3c65cbf4cbda",
+      "name": "Form5",
+      "webhookId": "5032978a-eed8-4840-a414-a6a4531a3019"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Postgres: Szabad termek": {
+      "main": [
+        [
+          {
+            "node": "HTTP: DaviCAL lekérdezés",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP: DaviCAL lekérdezés": {
+      "main": [
+        [
+          {
+            "node": "Logic: Ütközésvizsgálat és időtartam-optimalizálás",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "n8n Form: Választás": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "HTTP: Mentés DaviCAL-ba",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "n8n Form Trigger": {
+      "main": [
+        [
+          {
+            "node": "Postgres: Szabad termek",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP: Mentés DaviCAL-ba": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Form": {
+      "main": [
+        [
+          {
+            "node": "Form5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "n8n Form: Választás",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Form2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Form1": {
+      "main": [
+        []
+      ]
+    },
+    "Form2": {
+      "main": [
+        [
+          {
+            "node": "Form1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send an Email": {
+      "main": [
+        [
+          {
+            "node": "Form",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Send an Email",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send an Email1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Logic: Ütközésvizsgálat és időtartam-optimalizálás": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send an Email1": {
+      "main": [
+        [
+          {
+            "node": "Form3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Form3": {
+      "main": [
+        [
+          {
+            "node": "Form4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "47758230-0d41-4fe5-8f13-f935e7d59ca4",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "e58f227ba02921ddb696e2d6fdee5e8793b680301161c2566e6df77932264393"
+  },
+  "id": "cwSUbtLObTPy7hlP",
+  "tags": []
+}

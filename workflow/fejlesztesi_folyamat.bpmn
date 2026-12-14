@@ -1,0 +1,213 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_Metodologia" targetNamespace="http://bpmn.io/schema/bpmn" exporter="bpmn-js (https://demo.bpmn.io)" exporterVersion="18.33.1">
+  <bpmn:collaboration id="Collaboration_Metodologia">
+    <bpmn:participant id="Participant_Projekt" name="Szakdolgozati módszertani és fejlesztési folyamat" processRef="Process_Metodologia" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_Metodologia" isExecutable="false">
+    <bpmn:startEvent id="Start_Metodologia" name="Tanszéki automatizációs igény">
+      <bpmn:outgoing>Flow_Step1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="Task_Feltaras" name="1. Feltárás és igényfelmérés (Kvantitatív kérdőívek, fókuszcsoportos interjúk)">
+      <bpmn:incoming>Flow_Step1</bpmn:incoming>
+      <bpmn:outgoing>Flow_Step2</bpmn:outgoing>
+      <bpmn:dataOutputAssociation id="DOA_Feltaras">
+        <bpmn:targetRef>DataObject_Fajdalompontok</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:task>
+    <bpmn:dataObjectReference id="DataObject_Fajdalompontok" name="Fájdalompontok (pain points) és szervezeti igények" dataObjectRef="DO_1" />
+    <bpmn:dataObject id="DO_1" />
+    <bpmn:task id="Task_Modellezes" name="2. Modellezés és követelménykezelés (Perszónák, User Story-k, AS-IS folyamat)">
+      <bpmn:incoming>Flow_Step2</bpmn:incoming>
+      <bpmn:outgoing>Flow_Step3</bpmn:outgoing>
+      <bpmn:property id="Prop_1" name="__targetRef_placeholder" />
+      <bpmn:dataInputAssociation id="DIA_Modellezes">
+        <bpmn:sourceRef>DataObject_Fajdalompontok</bpmn:sourceRef>
+        <bpmn:targetRef>Prop_1</bpmn:targetRef>
+      </bpmn:dataInputAssociation>
+      <bpmn:dataOutputAssociation id="DOA_Modellezes">
+        <bpmn:targetRef>DataObject_Specifikacio</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:task>
+    <bpmn:dataObjectReference id="DataObject_Specifikacio" name="Követelményspecifikáció és szűk keresztmetszetek" dataObjectRef="DO_2" />
+    <bpmn:dataObject id="DO_2" />
+    <bpmn:task id="Task_Tervezes" name="3. Tervezés (TO-BE folyamat, PostgreSQL séma, CalDAV integráció)">
+      <bpmn:incoming>Flow_Step3</bpmn:incoming>
+      <bpmn:outgoing>Flow_Step4</bpmn:outgoing>
+      <bpmn:property id="Prop_2" name="__targetRef_placeholder" />
+      <bpmn:dataInputAssociation id="DIA_Tervezes">
+        <bpmn:sourceRef>DataObject_Specifikacio</bpmn:sourceRef>
+        <bpmn:targetRef>Prop_2</bpmn:targetRef>
+      </bpmn:dataInputAssociation>
+      <bpmn:dataOutputAssociation id="DOA_Tervezes">
+        <bpmn:targetRef>DataObject_Rendszerterv</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:task>
+    <bpmn:dataObjectReference id="DataObject_Rendszerterv" name="Rendszer- és adatmodell tervek" dataObjectRef="DO_3" />
+    <bpmn:dataObject id="DO_3" />
+    <bpmn:task id="Task_Implementacio" name="4. Implementáció (Docker környezet, n8n Form, CalDAV/XML, JS logika)">
+      <bpmn:incoming>Flow_Step4</bpmn:incoming>
+      <bpmn:outgoing>Flow_Step5</bpmn:outgoing>
+      <bpmn:property id="Prop_3" name="__targetRef_placeholder" />
+      <bpmn:dataInputAssociation id="DIA_Implementacio">
+        <bpmn:sourceRef>DataObject_Rendszerterv</bpmn:sourceRef>
+        <bpmn:targetRef>Prop_3</bpmn:targetRef>
+      </bpmn:dataInputAssociation>
+      <bpmn:dataOutputAssociation id="DOA_Implementacio">
+        <bpmn:targetRef>DataObject_Prototipus</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:task>
+    <bpmn:dataObjectReference id="DataObject_Prototipus" name="Működő prototípus" dataObjectRef="DO_4" />
+    <bpmn:dataObject id="DO_4" />
+    <bpmn:task id="Task_Validacio" name="5. Validáció és visszacsatolás (Prototípus-tesztelés IT szektorban dolgozókkal)">
+      <bpmn:incoming>Flow_Step5</bpmn:incoming>
+      <bpmn:outgoing>Flow_End</bpmn:outgoing>
+      <bpmn:property id="Prop_4" name="__targetRef_placeholder" />
+      <bpmn:dataInputAssociation id="DIA_Validacio">
+        <bpmn:sourceRef>DataObject_Prototipus</bpmn:sourceRef>
+        <bpmn:targetRef>Prop_4</bpmn:targetRef>
+      </bpmn:dataInputAssociation>
+      <bpmn:dataOutputAssociation id="DOA_Validacio">
+        <bpmn:targetRef>DataObject_Ertekeles</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:task>
+    <bpmn:dataObjectReference id="DataObject_Ertekeles" name="Használhatósági értékelés és visszajelzések" dataObjectRef="DO_5" />
+    <bpmn:dataObject id="DO_5" />
+    <bpmn:endEvent id="End_Metodologia" name="Kész, validált automatizációs megoldás">
+      <bpmn:incoming>Flow_End</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_Step1" sourceRef="Start_Metodologia" targetRef="Task_Feltaras" />
+    <bpmn:sequenceFlow id="Flow_Step2" sourceRef="Task_Feltaras" targetRef="Task_Modellezes" />
+    <bpmn:sequenceFlow id="Flow_Step3" sourceRef="Task_Modellezes" targetRef="Task_Tervezes" />
+    <bpmn:sequenceFlow id="Flow_Step4" sourceRef="Task_Tervezes" targetRef="Task_Implementacio" />
+    <bpmn:sequenceFlow id="Flow_Step5" sourceRef="Task_Implementacio" targetRef="Task_Validacio" />
+    <bpmn:sequenceFlow id="Flow_End" sourceRef="Task_Validacio" targetRef="End_Metodologia" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_Metodologia">
+    <bpmndi:BPMNPlane id="BPMNPlane_Metodologia" bpmnElement="Collaboration_Metodologia">
+      <bpmndi:BPMNShape id="Participant_Projekt_di" bpmnElement="Participant_Projekt" isHorizontal="true">
+        <dc:Bounds x="160" y="80" width="1240" height="340" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_Metodologia_di" bpmnElement="Start_Metodologia">
+        <dc:Bounds x="212" y="162" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="195" y="205" width="70" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Feltaras_di" bpmnElement="Task_Feltaras">
+        <dc:Bounds x="290" y="140" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DataObject_Fajdalompontok_di" bpmnElement="DataObject_Fajdalompontok">
+        <dc:Bounds x="342" y="275" width="36" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="320" y="332" width="80" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Modellezes_di" bpmnElement="Task_Modellezes">
+        <dc:Bounds x="480" y="140" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DataObject_Specifikacio_di" bpmnElement="DataObject_Specifikacio">
+        <dc:Bounds x="532" y="275" width="36" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="506" y="332" width="88" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Tervezes_di" bpmnElement="Task_Tervezes">
+        <dc:Bounds x="670" y="140" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DataObject_Rendszerterv_di" bpmnElement="DataObject_Rendszerterv">
+        <dc:Bounds x="722" y="275" width="36" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="702" y="332" width="76" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Implementacio_di" bpmnElement="Task_Implementacio">
+        <dc:Bounds x="860" y="140" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DataObject_Prototipus_di" bpmnElement="DataObject_Prototipus">
+        <dc:Bounds x="912" y="275" width="36" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="888" y="332" width="85" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Validacio_di" bpmnElement="Task_Validacio">
+        <dc:Bounds x="1050" y="140" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DataObject_Ertekeles_di" bpmnElement="DataObject_Ertekeles">
+        <dc:Bounds x="1102" y="275" width="36" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1065" y="332" width="110" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Metodologia_di" bpmnElement="End_Metodologia">
+        <dc:Bounds x="1242" y="162" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1225" y="205" width="85" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_Step1_di" bpmnElement="Flow_Step1">
+        <di:waypoint x="248" y="180" />
+        <di:waypoint x="290" y="180" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Step2_di" bpmnElement="Flow_Step2">
+        <di:waypoint x="430" y="180" />
+        <di:waypoint x="480" y="180" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Step3_di" bpmnElement="Flow_Step3">
+        <di:waypoint x="620" y="180" />
+        <di:waypoint x="670" y="180" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Step4_di" bpmnElement="Flow_Step4">
+        <di:waypoint x="810" y="180" />
+        <di:waypoint x="860" y="180" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Step5_di" bpmnElement="Flow_Step5">
+        <di:waypoint x="1000" y="180" />
+        <di:waypoint x="1050" y="180" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_End_di" bpmnElement="Flow_End">
+        <di:waypoint x="1190" y="180" />
+        <di:waypoint x="1242" y="180" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DOA_Feltaras_di" bpmnElement="DOA_Feltaras">
+        <di:waypoint x="360" y="220" />
+        <di:waypoint x="360" y="275" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DIA_Modellezes_di" bpmnElement="DIA_Modellezes">
+        <di:waypoint x="378" y="300" />
+        <di:waypoint x="510" y="300" />
+        <di:waypoint x="510" y="220" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DOA_Modellezes_di" bpmnElement="DOA_Modellezes">
+        <di:waypoint x="550" y="220" />
+        <di:waypoint x="550" y="275" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DIA_Tervezes_di" bpmnElement="DIA_Tervezes">
+        <di:waypoint x="568" y="300" />
+        <di:waypoint x="700" y="300" />
+        <di:waypoint x="700" y="220" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DOA_Tervezes_di" bpmnElement="DOA_Tervezes">
+        <di:waypoint x="740" y="220" />
+        <di:waypoint x="740" y="275" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DIA_Implementacio_di" bpmnElement="DIA_Implementacio">
+        <di:waypoint x="758" y="300" />
+        <di:waypoint x="890" y="300" />
+        <di:waypoint x="890" y="220" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DOA_Implementacio_di" bpmnElement="DOA_Implementacio">
+        <di:waypoint x="930" y="220" />
+        <di:waypoint x="930" y="275" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DIA_Validacio_di" bpmnElement="DIA_Validacio">
+        <di:waypoint x="948" y="300" />
+        <di:waypoint x="1080" y="300" />
+        <di:waypoint x="1080" y="220" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DOA_Validacio_di" bpmnElement="DOA_Validacio">
+        <di:waypoint x="1120" y="220" />
+        <di:waypoint x="1120" y="275" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

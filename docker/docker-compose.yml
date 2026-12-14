@@ -1,0 +1,22 @@
+version: "3"
+
+services:
+  n8n:
+    image: n8nio/n8n:latest
+    restart: always
+    ports:
+      - "5678:5678"
+    environment:
+      - N8N_BASIC_AUTH_ACTIVE=true
+      - N8N_BASIC_AUTH_USER=**sensitivedata**
+      - N8N_BASIC_AUTH_PASSWORD=**sensitivedata**
+      - N8N_SECURE_COOKIE=false
+      - TZ=Europe/Budapest
+      - N8N_PROTOCOL=https
+      - N8N_SSL_CERT=/certs/fullchain.pem
+      - N8N_SSL_KEY=/certs/privkey.pem
+      - N8N_HOST=sandorferencpr.hu
+
+    volumes:
+      - ./data:/home/node/.n8n
+      - ./certs:/certs:ro
