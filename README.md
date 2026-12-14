@@ -11,6 +11,7 @@ A projekt egy UX-alapú igényfelmérésre és BPMN folyamatmodellezésre épül
  **n8n (Docker konténerben):** Központi munkafolyamat-vezérlés (Orchestration), webes űrlapok kiszolgálása, ütközésvizsgálat és HTML e-mail generálás.
  **PostgreSQL (host szerveren):** A termek kapacitásadatainak tárolása (`booking_system.rooms`), valamint a DaviCal háttéradatbázisa.
  **DaviCal (host szerveren):** Nyílt szabványú CalDAV naptárszerver a foglalások tárolására és kliensoldali (pl. Thunderbird) szinkronizálására.
+ A prototípus a https://sandorferencpr.hu:5678/form/e34fad5b-594b-456a-81f6-2659472ac710 linken érhető el.
 
 ## Mappák tartalma
 
